@@ -13,7 +13,12 @@
 - React renders model-provided strings as text; no raw HTML injection path is provided.
 - The local HTTP service binds only to loopback and applies a request-body size limit.
 - The HTTP service does not enable CORS or fetch arbitrary URLs.
-- MCP tools expose only validation, storage, retrieval and component discovery; they cannot execute UI actions.
+- Persisted specs are validated on write and again when the store is loaded. Writes use a temporary file followed by atomic rename.
+- MCP tools expose only validation, storage, listing, retrieval and component discovery; they cannot execute UI actions.
+
+## Local data
+
+The default store is `.liui/specs.json` under the API process working directory. It is local, unencrypted application data. The directory is excluded from Git. Use filesystem permissions appropriate for the machine and do not place secrets in UI specs. The store is intended for one local API process; it is not a multi-user database or a synchronization mechanism.
 
 ## Host integration requirements
 
