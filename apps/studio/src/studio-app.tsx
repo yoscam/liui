@@ -1,10 +1,12 @@
 import{useEffect,useMemo,useState}from"react";
 import type{UiSpec}from"@liui/schema";
-import{validateUiSpec}from"@liui/schema";
+import{validateForRuntime}from"@liui/runtime";
+import{createDefaultRegistry}from"@liui/components";
 import{UiPreview}from"./renderer";
 
 type SpecSummary={id:string;title?:string;createdAt:string};
 type RemoteSpec={id:string;createdAt:string;spec:UiSpec};
+const registry=createDefaultRegistry();
 const starter=JSON.stringify({
  version:"1.0",id:"starter-dashboard",title:"Performance overview",
  data:{environment:"staging",region:"eu-west"},
@@ -30,7 +32,7 @@ export function StudioApp(){
  const[apiStatus,setApiStatus]=useState<"connecting"|"online"|"offline">("connecting");
  const[apiError,setApiError]=useState("");
  const[loading,setLoading]=useState(false);
- const result=useMemo(()=>{try{return validateUiSpec(JSON.parse(source));}catch{return{success:false as const,errors:[{path:"$",message:"Invalid JSON syntax"}]};}},[source]);
+ const result=useMemo(()=>{try{return validateForRuntime(JSON.parse(source),registry);}catch{return{success:false as const,errors:["Invalid JSON syntax"]};}},[source]);
 
  useEffect(()=>{
   let active=true;
@@ -58,7 +60,7 @@ export function StudioApp(){
   }catch(error){setApiError(error instanceof Error?error.message:"Unable to load specification");}
   finally{setLoading(false);}
  };
- const previewSpec=remoteSpec?.spec??(result.success?result.data:null);
+ const previewSpec=remoteSpec?.spec??(result.success?result.spec:null);
  return <main className="shell">
   <header><div className="eyebrow">LOCAL INTELLIGENT UI</div><h1>LIUI Studio</h1><p>Edit a constrained UI spec or preview a specification submitted by your agent.</p></header>
   <section className="server-library">
@@ -77,7 +79,7 @@ export function StudioApp(){
   </section>
   <section className="workspace">
    <div className="panel editor"><div className="panel-heading"><h2>UI specification</h2><span>JSON · v1.0</span></div><textarea spellCheck={false} value={source} onChange={e=>setSource(e.target.value)}/></div>
-   <div className="panel preview-panel"><div className="panel-heading"><h2>{remoteSpec?"Agent preview":"Live preview"}</h2><span className={remoteSpec||result.success?"ok":"error"}>{remoteSpec||result.success?"VALID":"INVALID"}</span></div><div className="preview-content">{previewSpec?<UiPreview key={previewSpec.id} spec={previewSpec}/>:<ul className="errors">{!result.success&&result.errors.map((e,i)=><li key={i}><code>{e.path||"$"}</code> {e.message}</li>)}</ul>}</div></div>
+   <div className="panel preview-panel"><div className="panel-heading"><h2>{remoteSpec?"Agent preview":"Live preview"}</h2><span className={remoteSpec||result.success?"ok":"error"}>{remoteSpec||result.success?"VALID":"INVALID"}</span></div><div className="preview-content">{previewSpec?<UiPreview key={previewSpec.id} spec={previewSpec}/>:<ul className="errors">{!result.success&&result.errors.map((e,i)=><li key={i}><code>{e.split(":")[0]||"$"}</code> {e}</li>)}</ul>}</div></div>
   </section>
   <footer>M4 persistent submissions · Local-only API · Host-registered actions only</footer>
  </main>;
