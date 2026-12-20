@@ -16,7 +16,7 @@ describe("validateUiSpec",()=>{
   const result=validateUiSpec({...valid,root:[{type:"Input",props:{stateKey:"bad key"}}]});
   expect(result.success).toBe(false);
  });
- it("rejects duplicate action and node IDs",()=>{
+ it("rejects deeply nested input before recursive schema parsing",()=>{\n  const root:any={type:"Stack",props:{}};let current=root;\n  for(let i=0;i<100;i++){current.children=[{type:"Stack",props:{}}];current=current.children[0];}\n  const result=validateUiSpec({...valid,root:[root]});\n  expect(result.success).toBe(false);\n  if(!result.success)expect(result.errors[0]?.message).toMatch(/nesting depth/);\n });\n it("rejects oversized and non-JSON input",()=>{\n  expect(validateUiSpec({...valid,title:"x".repeat(260_000)}).success).toBe(false);\n  const cyclic:any={...valid};cyclic.loop=cyclic;\n  expect(validateUiSpec(cyclic).success).toBe(false);\n });\n it("rejects duplicate action and node IDs",()=>{
   const result=validateUiSpec({...valid,actions:[{id:"run"},{id:"run"}],root:[{id:"same",type:"Button",props:{},action:{id:"run"}},{id:"same",type:"Button",props:{},action:{id:"run"}}]});
   expect(result.success).toBe(false);
  });
