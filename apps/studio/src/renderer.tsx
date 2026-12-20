@@ -35,7 +35,7 @@ function RenderNode({node,state,setState,spec,actions,onActionResult}:Props){
   default: return <div className="liui-alert error">Unsupported component</div>;
  }
 }
-export function UiPreview({spec,actions,onActionResult}:{spec:UiSpec;actions?:ActionRegistry;onActionResult?:(result:unknown)=>void}){
+export function UiPreview({spec,actions,onActionResult}:{spec:UiSpec;actions?:ActionRegistry|undefined;onActionResult?:((result:unknown)=>void)|undefined}){
  const result=validateForRuntime(spec,registry);
  const [state,setState]=useState<UiState>(()=>({...spec.data}));
  if(!result.success)return <div className="liui-alert error"><strong>Runtime validation failed</strong><ul>{result.errors.map((error,i)=><li key={i}>{error}</li>)}</ul></div>;
