@@ -11,12 +11,16 @@
 - Dispatch refuses undeclared actions and declared actions without a registered handler.
 - Action handlers receive a deep-cloned, recursively frozen snapshot of UI state; no model-generated code is evaluated.
 - React renders model-provided strings as text; no raw HTML injection path is provided.
+- The local HTTP service binds only to loopback and applies a request-body size limit.
+- The HTTP service does not enable CORS or fetch arbitrary URLs.
+- MCP tools expose only validation, storage, retrieval and component discovery; they cannot execute UI actions.
 
 ## Host integration requirements
 
 - Treat UI state as untrusted input. Validate values again at the boundary of every sensitive host action.
 - Register only narrowly scoped handlers; do not expose generic shell, filesystem, network, or arbitrary function execution.
-- Bind local services to 127.0.0.1 by default and add origin/authentication protections before exposing them beyond the local machine.
+- Keep the local API on loopback. Do not expose it on a LAN or public interface.
+- Add authentication, origin protections, rate limits and an explicit threat-model review before any remote deployment.
 - Keep preview rendering separate from the MCP process.
 - Do not fetch arbitrary URLs by default.
 - Add per-action authorization, confirmation, and audit logging when actions can mutate files, run commands, or access external systems.
