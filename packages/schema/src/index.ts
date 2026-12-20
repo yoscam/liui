@@ -20,7 +20,7 @@ const MAX_SCHEMA_VALUES=12_000;
 
 /** Bound input size and object depth before invoking recursive Zod schemas. */
 function preflight(input:unknown):string|undefined {
- let serialized:string;
+ let serialized:string|undefined;
  try { serialized=JSON.stringify(input); }
  catch { return "Specification must be JSON-serializable"; }
  if(typeof serialized!=="string")return "Specification must be a JSON value";
