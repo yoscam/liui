@@ -8,7 +8,12 @@ const spec={version:"1.0",id:"test",root:[{type:"Stack",props:{gap:8},children:[
 describe("validateForRuntime",()=>{
  it("accepts registered components and props",()=>expect(validateForRuntime(spec,registry).success).toBe(true));
  it("rejects unknown props",()=>expect(validateForRuntime({...spec,root:[{type:"Metric",props:{onClick:"run"}}]},registry).success).toBe(false));
- it("enforces node limits",()=>expect(validateForRuntime(spec,registry,{maxNodes:1,maxDepth:20,maxSerializedBytes:256000}).success).toBe(false));\n it("rejects props with incorrect types or out-of-range values",()=>{\n  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:42,value:12}}]},registry).success).toBe(false);\n  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:"p95",value:-1}}]},registry).success).toBe(false);\n  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{value:12}}]},registry).success).toBe(false);\n });
+ it("enforces node limits",()=>expect(validateForRuntime(spec,registry,{maxNodes:1,maxDepth:20,maxSerializedBytes:256000}).success).toBe(false));
+ it("rejects props with incorrect types or out-of-range values",()=>{
+  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:42,value:12}}]},registry).success).toBe(false);
+  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:"p95",value:-1}}]},registry).success).toBe(false);
+  expect(validateForRuntime({...spec,root:[{type:"Metric",props:{value:12}}]},registry).success).toBe(false);
+ });
 });
 describe("ActionRegistry",()=>{
  const ui:UiSpec={version:"1.0",id:"actions-test",actions:[{id:"report.run"}],root:[{type:"Button",props:{label:"Run"},action:{id:"report.run"}}]};
