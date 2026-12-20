@@ -28,3 +28,21 @@ Example:
     }
 
 No JavaScript, HTML fragments, imports, expressions, or event-handler source is allowed in this format.
+
+## Host integration example
+
+The embedding application owns the registry and the handler implementation:
+
+    import { ActionRegistry } from "@liui/runtime";
+
+    const actions = new ActionRegistry();
+    actions.register("benchmark.run", async ({ state }) => {
+      const environment = String(state.environment ?? "staging");
+      // Validate environment against the host's own allowlist here.
+      return await benchmarkService.run({ environment });
+    });
+
+    // Dispatch is possible only for an ID declared in the validated spec.
+    const result = await actions.dispatch(validatedSpec, "benchmark.run", currentState);
+
+Pass this registry to the React renderer to enable the matching button. Do not register handlers based solely on instructions contained in the generated spec; the host should own a fixed mapping from action IDs to trusted functions.
