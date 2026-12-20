@@ -14,6 +14,10 @@ An agent describes an interface using a constrained, versioned JSON specificatio
 - Official Model Context Protocol (MCP) stdio server for Cline and other compatible agents.
 - Typed TypeScript client and API/MCP end-to-end tests.
 
+## UI examples
+
+See the [UI examples gallery](docs/examples.md) for illustrated performance dashboard, deployment console and service health examples, each with a corresponding JSON specification.
+
 ## Quick start
 
 Requirements: Node.js 20.18+, pnpm 10.
