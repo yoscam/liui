@@ -1,11 +1,30 @@
 # UI specification v1.0
 
-A document contains a fixed version, stable ID, optional title and data, optional action descriptors, and one or more root nodes.
+A document contains a fixed version, stable document ID, optional title, optional initial state in data, optional declared actions, and one or more root nodes.
 
-Each node has a component `type`, JSON-compatible `props`, optional nested `children`, and an optional action ID reference. An action ID is a reference, never executable code.
+Each node has a component type, JSON-compatible props, optional stable ID, optional nested children, and an optional action reference. Node IDs and action IDs must be unique. Every node action reference must match an action declared at the document level.
 
-```json
-{"version":"1.0","id":"hello","root":[{"type":"Stack","props":{"gap":12},"children":[{"type":"Metric","props":{"label":"Throughput","value":1200}}]}]}
-```
+## State
 
-No JavaScript, HTML fragments, imports, or event-handler source is allowed in this format.
+The document data object provides initial state values. Form controls may declare a stateKey in their props. Input and Select update that key in the host-managed state map; they do not evaluate expressions or execute model-provided logic. A control without a stateKey or node ID is display-only.
+
+## Actions
+
+The document actions array declares action IDs and optional labels. A Button action.id references one of these declarations. Declarations do not implement behavior. The embedding host must register a trusted handler for an ID before the button is enabled. The runtime rejects undeclared references and refuses dispatch when no host handler is registered.
+
+A handler receives the UI document ID, action ID, and a read-only snapshot of current UI state. It does not receive executable code from the specification.
+
+Example:
+
+    {
+      "version":"1.0",
+      "id":"benchmark-panel",
+      "data":{"environment":"staging"},
+      "actions":[{"id":"benchmark.run","label":"Run benchmark"}],
+      "root":[
+        {"type":"Input","id":"environment-input","props":{"label":"Environment","stateKey":"environment"}},
+        {"type":"Button","props":{"label":"Run benchmark"},"action":{"id":"benchmark.run"}}
+      ]
+    }
+
+No JavaScript, HTML fragments, imports, expressions, or event-handler source is allowed in this format.
