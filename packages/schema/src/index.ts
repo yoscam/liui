@@ -6,7 +6,7 @@ const Primitive = z.union([z.string(),z.number(),z.boolean(),z.null()]);
 const JsonValue: z.ZodType<unknown> = z.lazy(()=>z.union([Primitive,z.array(JsonValue),z.record(JsonValue)]));
 export const ActionSchema = z.object({id:z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/),label:z.string().max(120).optional()}).strict();
 export interface UiNode { id?:string|undefined; type:z.infer<typeof ComponentTypeSchema>; props:Record<string,unknown>; children?:UiNode[]|undefined; action?:{id:string;label?:string|undefined}|undefined; }
-export const NodeSchema: z.ZodType<UiNode> = z.lazy(()=>z.object({id:z.string().min(1).max(100).optional(),type:ComponentTypeSchema,props:z.record(JsonValue).default({}),children:z.array(NodeSchema).max(100).optional(),action:ActionSchema.optional()}).strict());
+export const NodeSchema: z.ZodType<UiNode,z.ZodTypeDef,unknown> = z.lazy(()=>z.object({id:z.string().min(1).max(100).optional(),type:ComponentTypeSchema,props:z.record(JsonValue).default({}),children:z.array(NodeSchema).max(100).optional(),action:ActionSchema.optional()}).strict());
 export const UiSpecSchema=z.object({version:z.literal(UI_SPEC_VERSION),id:z.string().min(1).max(100),title:z.string().max(160).optional(),data:z.record(JsonValue).optional(),actions:z.array(ActionSchema).max(100).optional(),root:z.array(NodeSchema).min(1).max(100)}).strict();
 export type ComponentType=z.infer<typeof ComponentTypeSchema>;
 export type UiSpec=z.infer<typeof UiSpecSchema>;
