@@ -1,26 +1,7 @@
 {
-  "name": "@liui/server",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": {
-    "dev": "tsx src/main.ts",
-    "start": "node dist/main.js",
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@liui/components": "workspace:*",
-    "@liui/runtime": "workspace:*",
-    "@liui/schema": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.12.1"
-  },
-  "devDependencies": {
-    "@types/node": "^22.15.30",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3",
-    "vitest": "^3.2.4"
-  }
+  "name":"@liui/server","version":"0.1.0","private":true,"type":"module",
+  "exports":{".":"./src/index.ts"},
+  "scripts":{"dev":"tsx src/main.ts","dev:mcp":"tsx src/mcp.ts","start":"node dist/main.js","build":"tsc -p tsconfig.build.json","typecheck":"tsc --noEmit -p tsconfig.json","test":"vitest run"},
+  "dependencies":{"@liui/components":"workspace:*","@liui/runtime":"workspace:*","@liui/schema":"workspace:*","@modelcontextprotocol/sdk":"^1.12.1"},
+  "devDependencies":{"@types/node":"^22.15.30","tsx":"^4.19.4","typescript":"^5.8.3","vitest":"^3.2.4"}
 }
