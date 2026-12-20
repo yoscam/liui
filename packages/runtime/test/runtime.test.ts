@@ -1,5 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {ComponentRegistry,validateForRuntime} from "../src/index";
+import type {UiSpec} from "@liui/schema";
+import {ActionRegistry,ComponentRegistry,UiStateStore,validateForRuntime} from "../src/index";
 const registry=new ComponentRegistry();
 registry.register({type:"Stack",description:"Layout",allowedProps:["gap"],acceptsChildren:true});
 registry.register({type:"Metric",description:"Metric",allowedProps:["label","value"],acceptsChildren:false});
@@ -8,4 +9,32 @@ describe("validateForRuntime",()=>{
  it("accepts registered components and props",()=>expect(validateForRuntime(spec,registry).success).toBe(true));
  it("rejects unknown props",()=>expect(validateForRuntime({...spec,root:[{type:"Metric",props:{onClick:"run"}}]},registry).success).toBe(false));
  it("enforces node limits",()=>expect(validateForRuntime(spec,registry,{maxNodes:1,maxDepth:20,maxSerializedBytes:256000}).success).toBe(false));
+});
+describe("ActionRegistry",()=>{
+ const ui:UiSpec={version:"1.0",id:"actions-test",actions:[{id:"report.run"}],root:[{type:"Button",props:{label:"Run"},action:{id:"report.run"}}]};
+ it("dispatches only a host-registered handler for a declared action",async()=>{
+  const registry=new ActionRegistry();let called=0;
+  registry.register("report.run",context=>{called++;return {specId:context.specId,env:context.state.env};});
+  await expect(registry.dispatch(ui,"report.run",{env:"test"})).resolves.toEqual({success:true,result:{specId:"actions-test",env:"test"}});
+  expect(called).toBe(1);
+ });
+ it("rejects undeclared and unregistered actions",async()=>{
+  const registry=new ActionRegistry();
+  await expect(registry.dispatch(ui,"delete.all")).resolves.toMatchObject({success:false,error:"undeclared"});
+  await expect(registry.dispatch(ui,"report.run")).resolves.toMatchObject({success:false,error:"unregistered"});
+ });
+ it("prevents duplicate registrations and supports unregister",()=>{
+  const registry=new ActionRegistry();const remove=registry.register("report.run",()=>null);
+  expect(()=>registry.register("report.run",()=>null)).toThrow();
+  remove();expect(registry.has("report.run")).toBe(false);
+ });
+});
+describe("UiStateStore",()=>{
+ it("updates values and notifies subscribers",()=>{
+  const store=new UiStateStore({region:"eu-west"});let observed="";
+  const unsubscribe=store.subscribe(state=>{observed=String(state.region);});
+  store.set("region","us-east");expect(store.get("region")).toBe("us-east");expect(observed).toBe("us-east");
+  unsubscribe();store.set("region","ap-south");expect(observed).toBe("us-east");
+ });
+ it("rejects invalid state keys",()=>expect(()=>new UiStateStore().set("bad key",1)).toThrow());
 });
