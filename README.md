@@ -41,7 +41,7 @@ Submitted specs persist in `.liui/specs.json` and survive API restarts. Set `LIU
 2. Add the contents of `examples/cline-mcp-config.json` to your Cline MCP settings. Adjust `cwd` to the absolute path of your local clone.
 3. Restart or reconnect the MCP server in Cline.
 4. Ask the agent to call `liui_list_components`, draft a spec, call `liui_validate_spec`, and then `liui_submit_spec`.
-5. In Studio, select the new item under **Agent submissions** and click **Preview**.
+5. In Studio, select the new item under **Agent submissions** and click **Preview**. A ready-to-run prompt is in [examples/cline-agent-prompt.md](examples/cline-agent-prompt.md).
 
 The MCP server uses stdio and connects to the local HTTP API. Set `LIUI_API_URL` if the API uses a different loopback port.
 
