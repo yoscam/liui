@@ -1,13 +1,17 @@
 import {createServer, type IncomingMessage, type Server, type ServerResponse} from "node:http";
+import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from "node:fs";
+import {join,resolve} from "node:path";
 import {URL} from "node:url";
 import {createDefaultRegistry} from "@liui/components";
 import {validateForRuntime} from "@liui/runtime";
 import type {UiSpec} from "@liui/schema";
 
 const MAX_BODY_BYTES = 256_000;
+const MAX_STORED_SPECS = 2_000;
 const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/;
-export interface LiuiServerOptions {host?: string; port?: number; maxBodyBytes?: number;}
+export interface LiuiServerOptions {host?: string; port?: number; maxBodyBytes?: number; dataDir?: string; persistence?: boolean;}
 export interface StoredSpec {spec: UiSpec; createdAt: string;}
+export interface SpecSummary {id:string;title?:string;createdAt:string;}
 export interface LiuiServerHandle {server: Server; host: string; port: number; close: () => Promise<void>;}
 
 function send(res: ServerResponse, status: number, body: unknown) {
@@ -31,13 +35,41 @@ export function createLiuiServer(options: LiuiServerOptions = {}): LiuiServerHan
   if (host !== "127.0.0.1" && host !== "::1" && host !== "localhost") throw new Error("LIUI server only supports loopback hosts");
   const port = options.port ?? 4317;
   const maxBodyBytes = options.maxBodyBytes ?? MAX_BODY_BYTES;
+  const persistence = options.persistence ?? true;
+  const dataDir = resolve(options.dataDir ?? ".liui");
+  const storeFile = join(dataDir,"specs.json");
   const registry = createDefaultRegistry();
   const specs = new Map<string, StoredSpec>();
+
+  if (persistence) {
+    mkdirSync(dataDir,{recursive:true});
+    if (existsSync(storeFile)) {
+      const saved:unknown = JSON.parse(readFileSync(storeFile,"utf8"));
+      if (!Array.isArray(saved)) throw new Error("LIUI persistence file must contain an array");
+      for (const entry of saved) {
+        if (!entry || typeof entry !== "object" || !("createdAt" in entry) || typeof entry.createdAt !== "string" || !("spec" in entry)) throw new Error("Invalid entry in LIUI persistence file");
+        const result = validateForRuntime(entry.spec,registry);
+        if (!result.success || specs.has(result.spec.id)) throw new Error("Invalid or duplicate UI spec in LIUI persistence file");
+        specs.set(result.spec.id,{spec:result.spec,createdAt:entry.createdAt});
+      }
+    }
+  }
+  const persist = () => {
+    if (!persistence) return;
+    const temporary = storeFile + ".tmp";
+    writeFileSync(temporary,JSON.stringify([...specs.values()]),"utf8");
+    renameSync(temporary,storeFile);
+  };
+
   const server = createServer(async (req,res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
-    if (req.method === "GET" && url.pathname === "/health") { send(res,200,{ok:true,service:"liui",version:"1.0"}); return; }
+    if (req.method === "GET" && url.pathname === "/health") { send(res,200,{ok:true,service:"liui",version:"1.0",persistence}); return; }
     if (req.method === "GET" && url.pathname === "/v1/components") {
       send(res,200,{components:registry.list().map(({type,description,allowedProps,acceptsChildren})=>({type,description,allowedProps,acceptsChildren}))}); return;
+    }
+    if (req.method === "GET" && url.pathname === "/v1/specs") {
+      const items:SpecSummary[]=[...specs.values()].map(({spec,createdAt})=>({id:spec.id,...(spec.title?{title:spec.title}:{}),createdAt})).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      send(res,200,{specs:items}); return;
     }
     if (req.method === "POST" && (url.pathname === "/v1/specs/validate" || url.pathname === "/v1/specs")) {
       try {
@@ -47,12 +79,15 @@ export function createLiuiServer(options: LiuiServerOptions = {}): LiuiServerHan
         if (url.pathname === "/v1/specs/validate") { send(res,200,{valid:true,spec:result.spec}); return; }
         const existing = specs.get(result.spec.id);
         if (existing) { send(res,409,{error:"spec_exists",message:"A spec with this ID already exists"}); return; }
+        if (specs.size >= MAX_STORED_SPECS) { send(res,507,{error:"store_full",message:"The local spec store is full; remove old specs before submitting more"}); return; }
         const stored = {spec:result.spec,createdAt:new Date().toISOString()};
         specs.set(result.spec.id,stored);
+        try { persist(); }
+        catch(error) { specs.delete(result.spec.id); throw error; }
         send(res,201,{id:result.spec.id,createdAt:stored.createdAt,spec:stored.spec}); return;
       } catch (error) {
-        const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 400;
-        send(res,status,{error:status===413?"payload_too_large":"invalid_request",message:error instanceof Error?error.message:"Invalid request"}); return;
+        const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 500;
+        send(res,status,{error:status===413?"payload_too_large":status===400?"invalid_request":"storage_error",message:error instanceof Error?error.message:"Request could not be processed"}); return;
       }
     }
     const match = url.pathname.match(/^\/v1\/specs\/([^/]+)$/);
