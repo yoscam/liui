@@ -31,7 +31,7 @@ describe("ActionRegistry",()=>{
  it("passes an isolated immutable state snapshot to handlers",async()=>{
   const registry=new ActionRegistry();
   registry.register("report.run",context=>{(context.state.filters as {region:string}).region="changed";return null;});
-  await expect(registry.dispatch(ui,"report.run",{filters:{region:"eu"}})).rejects.toThrow();
+  await expect(registry.dispatch(ui,"report.run",{filters:{region:"eu"}})).resolves.toMatchObject({success:false,error:"handler_failed"});
  });
  it("converts handler exceptions into a controlled dispatch error",async()=>{
   const registry=new ActionRegistry();registry.register("report.run",()=>{throw new Error("secret detail");});
