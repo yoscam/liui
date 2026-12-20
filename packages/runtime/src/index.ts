@@ -1,7 +1,9 @@
 import type {ComponentType,UiNode,UiSpec,UiState} from "@liui/schema";
 import {validateUiSpec} from "@liui/schema";
 
-export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];acceptsChildren:boolean;}
+export type PropValueType="string"|"number"|"boolean"|"array"|"object"|"scalar";
+export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;enum?:readonly (string|number)[];itemType?:PropValueType;}
+export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];propRules?:Readonly<Record<string,PropRule>>;acceptsChildren:boolean;}
 export class ComponentRegistry {
  private definitions=new Map<ComponentType,ComponentDefinition>();
  register(definition:ComponentDefinition){if(this.definitions.has(definition.type))throw new Error("Component already registered: "+definition.type);this.definitions.set(definition.type,definition);}
@@ -11,6 +13,23 @@ export class ComponentRegistry {
 export interface RuntimeLimits {maxNodes:number;maxDepth:number;maxSerializedBytes:number;}
 export const DEFAULT_RUNTIME_LIMITS:RuntimeLimits={maxNodes:500,maxDepth:20,maxSerializedBytes:256000};
 export type RuntimeValidation={success:true;spec:UiSpec}|{success:false;errors:string[]};
+function matchesRule(value:unknown,rule:PropRule):boolean {
+ const validType=rule.type==="scalar"?(typeof value==="string"||(typeof value==="number"&&Number.isFinite(value))):
+  rule.type==="array"?Array.isArray(value):
+  rule.type==="object"?Boolean(value)&&typeof value==="object"&&!Array.isArray(value):
+  rule.type==="number"?typeof value==="number"&&Number.isFinite(value):
+  rule.type==="boolean"?typeof value==="boolean":typeof value==="string";
+ if(!validType)return false;
+ if(rule.enum&&!rule.enum.includes(value as string|number))return false;
+ if((rule.type==="string"||rule.type==="array")&&rule.min!==undefined&&(value as string|unknown[]).length<rule.min)return false;
+ if((rule.type==="string"||rule.type==="array")&&rule.max!==undefined&&(value as string|unknown[]).length>rule.max)return false;
+ if(rule.type==="number"&&rule.min!==undefined&&(value as number)<rule.min)return false;
+ if(rule.type==="number"&&rule.max!==undefined&&(value as number)>rule.max)return false;
+ if(rule.type==="array"&&rule.itemType){
+  return (value as unknown[]).every(item=>matchesRule(item,{type:rule.itemType!}));
+ }
+ return true;
+}
 export function validateForRuntime(input:unknown,registry:ComponentRegistry,limits:RuntimeLimits=DEFAULT_RUNTIME_LIMITS):RuntimeValidation {
  const parsed=validateUiSpec(input);
  if(!parsed.success)return {success:false,errors:parsed.errors.map(e=>e.path+": "+e.message)};
@@ -18,20 +37,25 @@ export function validateForRuntime(input:unknown,registry:ComponentRegistry,limi
  if(new TextEncoder().encode(JSON.stringify(parsed.data)).byteLength>limits.maxSerializedBytes)errors.push("Specification exceeds maximum serialized size");
  let count=0;
  const visit=(nodes:UiNode[],depth:number)=>{
-  if(depth>limits.maxDepth)errors.push("Specification exceeds maximum nesting depth");
+  if(depth>limits.maxDepth){errors.push("Specification exceeds maximum nesting depth");return;}
   for(const node of nodes){
    count++;
+   if(count>limits.maxNodes){if(count===limits.maxNodes+1)errors.push("Specification exceeds maximum node count");return;}
    const def=registry.get(node.type);
    if(!def)errors.push("Component is not registered: "+node.type);
    else {
     for(const key of Object.keys(node.props))if(!def.allowedProps.includes(key))errors.push('Unsupported prop "'+key+'" on '+node.type);
+    for(const [key,rule] of Object.entries(def.propRules??{})){
+     const value=node.props[key];
+     if(value===undefined){if(rule.required)errors.push("Missing required prop \""+key+"\" on "+node.type);}
+     else if(!matchesRule(value,rule))errors.push('Invalid value for prop "'+key+'" on '+node.type);
+    }
     if(node.children?.length&&!def.acceptsChildren)errors.push(node.type+" does not accept children");
    }
    if(node.children)visit(node.children,depth+1);
   }
  };
  visit(parsed.data.root,1);
- if(count>limits.maxNodes)errors.push("Specification exceeds maximum node count");
  return errors.length?{success:false,errors}:{success:true,spec:parsed.data};
 }
 
@@ -49,7 +73,6 @@ function immutableClone<T>(value:T):T {
 }
 export type ActionHandler=(context:ActionContext)=>unknown|Promise<unknown>;
 export type ActionDispatchResult={success:true;result:unknown}|{success:false;error:"undeclared"|"unregistered"|"handler_failed";message:string};
-
 /** Host-owned allowlist. A spec can reference an ID but cannot register or replace handlers. */
 export class ActionRegistry {
  private handlers=new Map<string,ActionHandler>();
@@ -72,7 +95,6 @@ export class ActionRegistry {
   }
  }
 }
-
 /** Small observable state container. Values are data only; it never evaluates expressions. */
 export class UiStateStore {
  private values:UiState;
