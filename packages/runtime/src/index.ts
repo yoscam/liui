@@ -36,8 +36,19 @@ export function validateForRuntime(input:unknown,registry:ComponentRegistry,limi
 }
 
 export type ActionContext={readonly specId:string;readonly actionId:string;readonly state:Readonly<UiState>};
+function immutableClone<T>(value:T):T {
+ const clone=structuredClone(value);
+ const freeze=(item:unknown,seen=new WeakSet<object>()):void=>{
+  if(!item||typeof item!=="object"||seen.has(item))return;
+  seen.add(item);
+  for(const child of Object.values(item as Record<string,unknown>))freeze(child,seen);
+  Object.freeze(item);
+ };
+ freeze(clone);
+ return clone;
+}
 export type ActionHandler=(context:ActionContext)=>unknown|Promise<unknown>;
-export type ActionDispatchResult={success:true;result:unknown}|{success:false;error:"undeclared"|"unregistered";message:string};
+export type ActionDispatchResult={success:true;result:unknown}|{success:false;error:"undeclared"|"unregistered"|"handler_failed";message:string};
 
 /** Host-owned allowlist. A spec can reference an ID but cannot register or replace handlers. */
 export class ActionRegistry {
@@ -53,8 +64,12 @@ export class ActionRegistry {
   if(!(spec.actions??[]).some(action=>action.id===actionId))return {success:false,error:"undeclared",message:"Action is not declared by this UI specification"};
   const handler=this.handlers.get(actionId);
   if(!handler)return {success:false,error:"unregistered",message:"No host handler is registered for this action"};
-  const result=await handler({specId:spec.id,actionId,state:Object.freeze({...state})});
-  return {success:true,result};
+  try {
+   const result=await handler({specId:spec.id,actionId,state:immutableClone({...state})});
+   return {success:true,result};
+  } catch {
+   return {success:false,error:"handler_failed",message:"The registered action handler failed"};
+  }
  }
 }
 
@@ -62,12 +77,12 @@ export class ActionRegistry {
 export class UiStateStore {
  private values:UiState;
  private listeners=new Set<(state:Readonly<UiState>)=>void>();
- constructor(initial:UiState={}){this.values={...initial};}
- getState():Readonly<UiState>{return Object.freeze({...this.values});}
- get(key:string):unknown{return this.values[key];}
+ constructor(initial:UiState={}){this.values=structuredClone(initial);}
+ getState():Readonly<UiState>{return immutableClone(this.values);}
+ get(key:string):unknown{return immutableClone(this.values[key]);}
  set(key:string,value:unknown){
   if(!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/.test(key))throw new Error("Invalid state key");
-  this.values={...this.values,[key]:value};
+  this.values={...this.values,[key]:structuredClone(value)};
   const snapshot=this.getState();
   for(const listener of this.listeners)listener(snapshot);
  }
