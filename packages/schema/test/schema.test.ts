@@ -8,4 +8,12 @@ describe("validateUiSpec",()=>{
   expect(validateUiSpec({...valid,root:[{type:"Script",props:{}}]}).success).toBe(false);
   expect(validateUiSpec({...valid,executable:"alert(1)"}).success).toBe(false);
  });
+ it("rejects action references not declared by the spec",()=>{
+  const result=validateUiSpec({...valid,root:[{type:"Button",props:{label:"Run"},action:{id:"run"}}]});
+  expect(result.success).toBe(false);
+ });
+ it("rejects duplicate action and node IDs",()=>{
+  const result=validateUiSpec({...valid,actions:[{id:"run"},{id:"run"}],root:[{id:"same",type:"Button",props:{},action:{id:"run"}},{id:"same",type:"Button",props:{},action:{id:"run"}}]});
+  expect(result.success).toBe(false);
+ });
 });
