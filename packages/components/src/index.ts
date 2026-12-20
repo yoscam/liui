@@ -1,15 +1,15 @@
 import {ComponentRegistry} from "@liui/runtime";
 import type {ComponentDefinition} from "@liui/runtime";
 export const componentDefinitions:ComponentDefinition[]=[
- {type:"Stack",description:"Vertical or horizontal layout container.",allowedProps:["gap","align","direction"],acceptsChildren:true},
- {type:"Grid",description:"Responsive grid layout.",allowedProps:["columns","gap"],acceptsChildren:true},
- {type:"Card",description:"Surface grouping related content.",allowedProps:["title","description"],acceptsChildren:true},
- {type:"Metric",description:"Prominent value with label.",allowedProps:["label","value","unit","trend"],acceptsChildren:false},
- {type:"Chart",description:"Chart from structured data.",allowedProps:["title","chartType","data","xKey","series"],acceptsChildren:false},
- {type:"Table",description:"Structured tabular data.",allowedProps:["columns","rows","pageSize"],acceptsChildren:false},
- {type:"Button",description:"Invokes a registered action.",allowedProps:["label","variant","disabled"],acceptsChildren:false},
- {type:"Input",description:"Text or numeric input.",allowedProps:["label","value","placeholder","inputType","stateKey"],acceptsChildren:false},
- {type:"Select",description:"Selection from a fixed option list.",allowedProps:["label","value","options","stateKey"],acceptsChildren:false},
- {type:"Alert",description:"Informational, warning, or error message.",allowedProps:["title","message","severity"],acceptsChildren:false}
+ {type:"Stack",description:"Vertical or horizontal layout container.",allowedProps:["gap","align","direction"],propRules:{gap:{type:"number",min:0,max:128},align:{type:"string",enum:["start","center","end","stretch"]},direction:{type:"string",enum:["vertical","horizontal"]}},acceptsChildren:true},
+ {type:"Grid",description:"Responsive grid layout.",allowedProps:["columns","gap"],propRules:{columns:{type:"number",min:1,max:6},gap:{type:"number",min:0,max:128}},acceptsChildren:true},
+ {type:"Card",description:"Surface grouping related content.",allowedProps:["title","description"],propRules:{title:{type:"string",max:160},description:{type:"string",max:500}},acceptsChildren:true},
+ {type:"Metric",description:"Prominent value with label.",allowedProps:["label","value","unit","trend"],propRules:{label:{type:"string",required:true,max:160},value:{type:"scalar",required:true},unit:{type:"string",max:40},trend:{type:"string",max:160}},acceptsChildren:false},
+ {type:"Chart",description:"Chart from structured data.",allowedProps:["title","chartType","data","xKey","series"],propRules:{title:{type:"string",max:160},chartType:{type:"string",enum:["bar","line"]},data:{type:"array",required:true,max:200,itemType:"object"},xKey:{type:"string",required:true,max:100},series:{type:"array",required:true,min:1,max:8,itemType:"object"}},acceptsChildren:false},
+ {type:"Table",description:"Structured tabular data.",allowedProps:["columns","rows","pageSize"],propRules:{columns:{type:"array",required:true,min:1,max:30,itemType:"scalar"},rows:{type:"array",required:true,max:500,itemType:"array"},pageSize:{type:"number",min:1,max:100}},acceptsChildren:false},
+ {type:"Button",description:"Invokes a registered action.",allowedProps:["label","variant","disabled"],propRules:{label:{type:"string",max:120},variant:{type:"string",enum:["primary","secondary","danger"]},disabled:{type:"boolean"}},acceptsChildren:false},
+ {type:"Input",description:"Text or numeric input.",allowedProps:["label","value","placeholder","inputType","stateKey"],propRules:{label:{type:"string",max:120},value:{type:"scalar"},placeholder:{type:"string",max:200},inputType:{type:"string",enum:["text","number"]},stateKey:{type:"string",max:100}},acceptsChildren:false},
+ {type:"Select",description:"Selection from a fixed option list.",allowedProps:["label","value","options","stateKey"],propRules:{label:{type:"string",max:120},value:{type:"scalar"},options:{type:"array",required:true,min:1,max:100,itemType:"scalar"},stateKey:{type:"string",max:100}},acceptsChildren:false},
+ {type:"Alert",description:"Informational, warning, or error message.",allowedProps:["title","message","severity"],propRules:{title:{type:"string",max:160},message:{type:"string",required:true,max:2000},severity:{type:"string",enum:["info","success","warning","error"]}},acceptsChildren:false}
 ];
 export function createDefaultRegistry(){const registry=new ComponentRegistry();for(const definition of componentDefinitions)registry.register(definition);return registry;}
