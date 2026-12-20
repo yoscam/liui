@@ -28,6 +28,15 @@ describe("ActionRegistry",()=>{
   expect(()=>registry.register("report.run",()=>null)).toThrow();
   remove();expect(registry.has("report.run")).toBe(false);
  });
+ it("passes an isolated immutable state snapshot to handlers",async()=>{
+  const registry=new ActionRegistry();
+  registry.register("report.run",context=>{(context.state.filters as {region:string}).region="changed";return null;});
+  await expect(registry.dispatch(ui,"report.run",{filters:{region:"eu"}})).rejects.toThrow();
+ });
+ it("converts handler exceptions into a controlled dispatch error",async()=>{
+  const registry=new ActionRegistry();registry.register("report.run",()=>{throw new Error("secret detail");});
+  await expect(registry.dispatch(ui,"report.run")).resolves.toEqual({success:false,error:"handler_failed",message:"The registered action handler failed"});
+ });
 });
 describe("UiStateStore",()=>{
  it("updates values and notifies subscribers",()=>{
@@ -35,6 +44,11 @@ describe("UiStateStore",()=>{
   const unsubscribe=store.subscribe(state=>{observed=String(state.region);});
   store.set("region","us-east");expect(store.get("region")).toBe("us-east");expect(observed).toBe("us-east");
   unsubscribe();store.set("region","ap-south");expect(observed).toBe("us-east");
+ });
+ it("does not retain caller-owned nested object references",()=>{
+  const source={filters:{region:"eu"}};const store=new UiStateStore(source);
+  source.filters.region="changed";
+  expect((store.get("filters") as {region:string}).region).toBe("eu");
  });
  it("rejects invalid state keys",()=>expect(()=>new UiStateStore().set("bad key",1)).toThrow());
 });
