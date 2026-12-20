@@ -1,8 +1,7 @@
 import {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
-import {StdioServerTransport} from "@modelcontextprotocol/sdk/server/stdio.js";
 import {z} from "zod";
 
-export function createLiuiMcpServer(apiUrl=process.env.LIUI_API_URL??"http://127.0.0.1:4317") {
+export function createLiuiMcpServer(apiUrl="http://127.0.0.1:4317") {
   const server=new McpServer({name:"liui",version:"0.1.0"});
   async function request(path:string,init?:RequestInit) {
     const response=await fetch(new URL(path,apiUrl),{...init,headers:{"content-type":"application/json",...init?.headers}});
@@ -32,7 +31,3 @@ export function createLiuiMcpServer(apiUrl=process.env.LIUI_API_URL??"http://127
   });
   return server;
 }
-
-const server=createLiuiMcpServer();
-const transport=new StdioServerTransport();
-await server.connect(transport);
