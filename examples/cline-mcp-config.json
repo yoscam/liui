@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "liui": {
+      "command": "pnpm",
+      "args": ["--silent", "--filter", "@liui/server", "dev:mcp"],
+      "cwd": "C:/path/to/liui",
+      "env": {
+        "LIUI_API_URL": "http://127.0.0.1:4317"
+      },
+      "disabled": false,
+      "autoApprove": ["liui_list_components", "liui_validate_spec", "liui_get_spec"]
+    }
+  }
+}

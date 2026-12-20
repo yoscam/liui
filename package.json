@@ -1,1 +1,13 @@
-{"name":"liui","version":"0.1.0","private":true,"license":"MIT","packageManager":"pnpm@10.26.1","engines":{"node":">=20.18.0","pnpm":">=9"},"scripts":{"build":"pnpm -r --if-present build","typecheck":"pnpm -r --if-present typecheck","test":"pnpm -r --if-present test","dev:studio":"pnpm --filter @liui/studio dev"},"devDependencies":{"typescript":"^5.8.3","vitest":"^3.2.4"}}
+{
+  "name":"liui","version":"0.1.0","private":true,"license":"MIT",
+  "packageManager":"pnpm@10.26.1","engines":{"node":">=20.18.0","pnpm":">=9"},
+  "scripts":{
+    "build":"pnpm -r --if-present build",
+    "typecheck":"pnpm -r --if-present typecheck",
+    "test":"pnpm -r --if-present test",
+    "dev:studio":"pnpm --filter @liui/studio dev",
+    "dev:api":"pnpm --filter @liui/server dev",
+    "dev:mcp":"pnpm --filter @liui/server dev:mcp"
+  },
+  "devDependencies":{"typescript":"^5.8.3","vitest":"^3.2.4"}
+}
