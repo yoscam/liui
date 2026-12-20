@@ -2,7 +2,7 @@
 
 A model-independent, local-first declarative UI runtime for AI coding agents and interactive applications.
 
-LIUI lets an AI agent describe an interface using a constrained, versioned JSON specification. A local runtime validates that specification and renders it using an allowlisted component catalog. Interactions are routed through explicitly registered action IDs rather than generated JavaScript.
+LIUI lets an AI agent describe an interface using a constrained, versioned JSON specification. A local runtime validates that specification and renders it using an allowlisted component catalog. Form state is host-managed, and actions are routed through host-registered IDs rather than generated JavaScript.
 
 ## Goals
 
@@ -15,10 +15,19 @@ LIUI lets an AI agent describe an interface using a constrained, versioned JSON 
 
 - JSON-only UI specifications; no model-generated JavaScript or arbitrary HTML.
 - Strict schema validation and component/action allowlists.
-- Explicit, registered action handlers.
-- Local service binds to `127.0.0.1` by default.
+- Explicit, host-registered action handlers; declarations alone never execute.
+- Local service binds to 127.0.0.1 by default.
 - Preview rendering is isolated from the MCP server.
 - Enforce limits on payload size, nesting depth, and supported component properties.
+
+## Current implementation
+
+- Versioned Zod schema and component registry.
+- React/Vite Studio with ten allowlisted components.
+- Runtime payload, depth, node-count and prop validation.
+- Shared form state via data initial values and explicit stateKey props.
+- Host-owned ActionRegistry with declared-ID checks and safe disabled-by-default buttons.
+- Vitest coverage for schema, runtime dispatch/state and renderer safety.
 
 ## Planned architecture
 
@@ -30,23 +39,11 @@ LIUI lets an AI agent describe an interface using a constrained, versioned JSON 
 - **MCP server:** optional tools and resources for agent workflows.
 - **Client:** typed client for local API access.
 
-## Initial component catalog
-
-The first implementation is expected to include layout and display components (Stack, Grid, Card, Metric, Progress, Chart, Table), form controls (Input, Select, Checkbox), navigation (Tabs, Accordion), and feedback/actions (Button, Alert, Badge).
-
-The catalog will be introduced incrementally; the validated schema and runtime remain the source of truth.
-
-## Development status
-
-LIUI is at the project-bootstrap stage. The architecture and initial implementation plan are being established; features listed above are planned, not yet claimed as implemented.
-
 ## Proposed technology
 
 - TypeScript and pnpm workspaces
 - React and Vite for the standalone studio
-- JSON Schema and Zod for validation
-- Tailwind CSS and Radix-based components
-- Recharts for charts
+- Zod for validation
 - Vitest and Playwright for testing
 - Official TypeScript MCP SDK for optional MCP support
 
@@ -55,7 +52,7 @@ LIUI is at the project-bootstrap stage. The architecture and initial implementat
 1. **Foundation:** monorepo, versioned spec, validation, component registry.
 2. **Renderer:** initial components, state model, standalone preview.
 3. **Agent integration:** local API, MCP tools/resources, Cline workflow.
-4. **Data and actions:** data binding, registered actions, richer examples.
+4. **Data and actions:** richer data binding, authorization and examples.
 5. **Benchmarks:** compare JSON UI generation with HTML and React generation for token cost, correctness, iteration count, and rendering quality.
 
 ## Design constraints
@@ -66,4 +63,4 @@ No database, authentication system, cloud service, or arbitrary code execution i
 
 ## License
 
-MIT.
+MIT
