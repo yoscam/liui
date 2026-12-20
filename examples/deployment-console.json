@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "id": "deployment-console",
+  "title": "Deployment console",
+  "data": {"environment":"staging","region":"eu-west-1","version":"2.8.0"},
+  "actions": [{"id":"deployment.start","label":"Start deployment"}],
+  "root": [
+    {"type":"Alert","props":{"severity":"info","title":"Pre-deployment review","message":"Review the target environment and release version before requesting deployment."}},
+    {"type":"Card","props":{"title":"Release configuration","description":"Values are held in host-managed UI state."},"children":[
+      {"type":"Stack","props":{"gap":12},"children":[
+        {"type":"Input","id":"release-version","props":{"label":"Release version","stateKey":"version","placeholder":"e.g. 2.8.0"}},
+        {"type":"Select","id":"target-environment","props":{"label":"Environment","stateKey":"environment","options":["development","staging","production"]}},
+        {"type":"Select","id":"target-region","props":{"label":"Region","stateKey":"region","options":["us-east-1","eu-west-1","ap-southeast-1"]}},
+        {"type":"Button","props":{"label":"Start deployment"},"action":{"id":"deployment.start"}}
+      ]}
+    ]},
+    {"type":"Alert","props":{"severity":"warning","title":"Host authorization required","message":"The button remains disabled until the embedding host registers the deployment.start handler."}}
+  ]
+}
