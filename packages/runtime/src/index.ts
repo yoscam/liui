@@ -1,5 +1,6 @@
-import type {ComponentType,UiNode,UiSpec} from "@liui/schema";
+import type {ComponentType,UiNode,UiSpec,UiState} from "@liui/schema";
 import {validateUiSpec} from "@liui/schema";
+
 export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];acceptsChildren:boolean;}
 export class ComponentRegistry {
  private definitions=new Map<ComponentType,ComponentDefinition>();
@@ -32,4 +33,43 @@ export function validateForRuntime(input:unknown,registry:ComponentRegistry,limi
  visit(parsed.data.root,1);
  if(count>limits.maxNodes)errors.push("Specification exceeds maximum node count");
  return errors.length?{success:false,errors}:{success:true,spec:parsed.data};
+}
+
+export type ActionContext={readonly specId:string;readonly actionId:string;readonly state:Readonly<UiState>};
+export type ActionHandler=(context:ActionContext)=>unknown|Promise<unknown>;
+export type ActionDispatchResult={success:true;result:unknown}|{success:false;error:"undeclared"|"unregistered";message:string};
+
+/** Host-owned allowlist. A spec can reference an ID but cannot register or replace handlers. */
+export class ActionRegistry {
+ private handlers=new Map<string,ActionHandler>();
+ register(actionId:string,handler:ActionHandler){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/.test(actionId))throw new Error("Invalid action ID");
+  if(this.handlers.has(actionId))throw new Error("Action handler already registered: "+actionId);
+  this.handlers.set(actionId,handler);
+  return ()=>{if(this.handlers.get(actionId)===handler)this.handlers.delete(actionId);};
+ }
+ has(actionId:string){return this.handlers.has(actionId);}
+ async dispatch(spec:UiSpec,actionId:string,state:Readonly<UiState>={}):Promise<ActionDispatchResult>{
+  if(!(spec.actions??[]).some(action=>action.id===actionId))return {success:false,error:"undeclared",message:"Action is not declared by this UI specification"};
+  const handler=this.handlers.get(actionId);
+  if(!handler)return {success:false,error:"unregistered",message:"No host handler is registered for this action"};
+  const result=await handler({specId:spec.id,actionId,state:Object.freeze({...state})});
+  return {success:true,result};
+ }
+}
+
+/** Small observable state container. Values are data only; it never evaluates expressions. */
+export class UiStateStore {
+ private values:UiState;
+ private listeners=new Set<(state:Readonly<UiState>)=>void>();
+ constructor(initial:UiState={}){this.values={...initial};}
+ getState():Readonly<UiState>{return Object.freeze({...this.values});}
+ get(key:string):unknown{return this.values[key];}
+ set(key:string,value:unknown){
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/.test(key))throw new Error("Invalid state key");
+  this.values={...this.values,[key]:value};
+  const snapshot=this.getState();
+  for(const listener of this.listeners)listener(snapshot);
+ }
+ subscribe(listener:(state:Readonly<UiState>)=>void){this.listeners.add(listener);return ()=>this.listeners.delete(listener);}
 }
