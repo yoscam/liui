@@ -9,7 +9,7 @@
 - Actions are identifiers only. A spec cannot create, replace, or execute a handler.
 - The host-owned ActionRegistry dispatches only handlers explicitly registered by trusted host code.
 - Dispatch refuses undeclared actions and declared actions without a registered handler.
-- Action handlers receive a read-only shallow snapshot of UI state; no model-generated code is evaluated.
+- Action handlers receive a deep-cloned, recursively frozen snapshot of UI state; no model-generated code is evaluated.
 - React renders model-provided strings as text; no raw HTML injection path is provided.
 
 ## Host integration requirements
