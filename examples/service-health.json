@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "id": "service-health",
+  "title": "Service health",
+  "root": [
+    {"type":"Alert","props":{"severity":"warning","title":"Elevated database latency","message":"Database p95 is above its normal baseline. No customer-facing error increase is detected."}},
+    {"type":"Grid","props":{"columns":3,"gap":12},"children":[
+      {"type":"Card","props":{"title":"API availability"},"children":[{"type":"Metric","props":{"label":"Uptime · 24h","value":"99.98","unit":"%"}}]},
+      {"type":"Card","props":{"title":"Queue depth"},"children":[{"type":"Metric","props":{"label":"Pending jobs","value":128,"unit":"jobs"}}]},
+      {"type":"Card","props":{"title":"Database"},"children":[{"type":"Metric","props":{"label":"p95 query","value":242,"unit":"ms","trend":"Above baseline"}}]}
+    ]},
+    {"type":"Card","props":{"title":"Component status"},"children":[{"type":"Table","props":{"columns":["Service","Status","p95 latency"],"rows":[["API gateway","Healthy","42 ms"],["Worker pool","Healthy","88 ms"],["PostgreSQL","Degraded","242 ms"],["Cache","Healthy","8 ms"]]}}]},
+    {"type":"Alert","props":{"severity":"info","title":"Operational note","message":"Example data only. Connect trusted host services to display live telemetry."}}
+  ]
+}
