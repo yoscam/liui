@@ -5,7 +5,7 @@ import {createDefaultRegistry} from "@liui/components";
 import {ActionRegistry,validateForRuntime} from "@liui/runtime";
 
 const registry=createDefaultRegistry();
-type Props={node:UiNode;state:UiState;setState:(key:string,value:unknown)=>void;spec:UiSpec;actions?:ActionRegistry;onActionResult?:(result:unknown)=>void};
+type Props={node:UiNode;state:UiState;setState:(key:string,value:unknown)=>void;spec:UiSpec;actions?:ActionRegistry|undefined;onActionResult?:((result:unknown)=>void)|undefined};
 const children=(node:UiNode,props:Omit<Props,"node">):ReactNode=>node.children?.map((child,index)=><RenderNode key={child.id??index} node={child} {...props}/>);
 function RenderNode({node,state,setState,spec,actions,onActionResult}:Props){
  const p=node.props as Record<string,unknown>;
