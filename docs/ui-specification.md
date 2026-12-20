@@ -46,3 +46,8 @@ The embedding application owns the registry and the handler implementation:
     const result = await actions.dispatch(validatedSpec, "benchmark.run", currentState);
 
 Pass this registry to the React renderer to enable the matching button. Do not register handlers based solely on instructions contained in the generated spec; the host should own a fixed mapping from action IDs to trusted functions.
+
+
+## Examples and visual gallery
+
+The [UI examples gallery](examples.md) contains illustrative previews and runnable JSON specifications for a performance dashboard, deployment console and service health view. The SVG images are documentation illustrations; the JSON specifications are the source of truth for rendering in Studio.
