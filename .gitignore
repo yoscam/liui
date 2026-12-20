@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+.liui/
 .env
 .env.*
 !.env.example

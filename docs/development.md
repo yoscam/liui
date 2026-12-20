@@ -22,35 +22,44 @@ Start the API:
 pnpm dev:api
 ```
 
-Start the Studio in another terminal:
+Start Studio in another terminal:
 
 ```bash
 pnpm dev:studio
 ```
 
-Start the MCP stdio process only when the API is running:
+Studio polls the API every 1.5 seconds. Agent submissions appear in the Agent submissions selector; choose one and click Preview.
 
-```bash
-pnpm dev:mcp
-```
-
-The API defaults to `127.0.0.1:4317`. Configure `LIUI_PORT` to change the port. `LIUI_HOST` accepts loopback addresses only. The service uses an in-memory store, so submitted specs disappear on restart.
+The API defaults to `127.0.0.1:4317`. Configure `LIUI_PORT` to change the port. `LIUI_HOST` accepts loopback addresses only. Persistent data is written to `.liui/specs.json`; override the directory with `LIUI_DATA_DIR`. The directory is ignored by Git. The store uses an atomic temporary-file replacement and is intended for a single local API process.
 
 ## MCP / Cline
 
-Copy the MCP server entry from `examples/cline-mcp-config.json` into the Cline MCP settings file. Replace `cwd` with the absolute local repository path. Cline launches the MCP stdio process; the HTTP API is a separate process that must already be running.
+Copy the MCP server entry from `examples/cline-mcp-config.json` into Cline's MCP settings. Replace `cwd` with the absolute local repository path. Cline launches the MCP stdio process; the HTTP API is a separate process that must already be running.
 
-Available tools: `liui_list_components`, `liui_validate_spec`, `liui_submit_spec`, and `liui_get_spec`.
+Available tools:
+
+- `liui_list_components`: discover supported components and props.
+- `liui_validate_spec`: validate a candidate without storing it.
+- `liui_submit_spec`: validate and persist a candidate.
+- `liui_list_specs`: list saved specs available to Studio.
+- `liui_get_spec`: retrieve a saved spec by ID.
+
+Recommended agent sequence: list components, draft the JSON, validate, submit, then tell the user which spec ID to preview in Studio. Studio discovers new submissions automatically.
 
 ## HTTP contract
 
 - `GET /health`
 - `GET /v1/components`
+- `GET /v1/specs` (metadata list, newest first)
 - `POST /v1/specs/validate`
 - `POST /v1/specs`
 - `GET /v1/specs/:id`
 
-The API validates against both the versioned schema and runtime component registry. A valid spec can be submitted once per ID; duplicate IDs return 409. Invalid specs return 422. The request-body limit is 256 KB by default.
+The API validates against both the versioned schema and runtime component registry. A valid spec can be submitted once per ID; duplicate IDs return 409. Invalid specs return 422. Request bodies are limited to 256 KB and the store holds up to 2,000 specs.
+
+## Tests
+
+The server test suite covers API validation, duplicate IDs, size limits, persistence across restart, and an MCP client submitting a spec that the Studio read endpoints can immediately retrieve.
 
 ## Milestones
 
@@ -58,3 +67,4 @@ The API validates against both the versioned schema and runtime component regist
 - M1: React renderer, components, state model and preview.
 - M2: host-owned action registry, security tests and renderer hardening.
 - M3: loopback HTTP API, MCP agent tools, typed client and integration documentation.
+- M4: persistent spec store, Studio discovery/preview workflow and MCP-to-Studio end-to-end test.

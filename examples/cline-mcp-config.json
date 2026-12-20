@@ -8,7 +8,7 @@
         "LIUI_API_URL": "http://127.0.0.1:4317"
       },
       "disabled": false,
-      "autoApprove": ["liui_list_components", "liui_validate_spec", "liui_get_spec"]
+      "autoApprove": ["liui_list_components", "liui_validate_spec", "liui_get_spec", "liui_list_specs"]
     }
   }
 }
