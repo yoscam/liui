@@ -40,7 +40,7 @@ describe("LIUI HTTP API",()=>{
  it("enforces request body size and loopback-only binding",async()=>{
   dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));app=createLiuiServer({dataDir,maxBodyBytes:20});
   await new Promise<void>(resolve=>app!.server.listen(0,"127.0.0.1",resolve));const address=app.server.address();if(!address||typeof address==="string")throw new Error("No TCP address");baseUrl=`http://127.0.0.1:${address.port}`;
-  const response=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",body:JSON.stringify(spec)});expect(response.status).toBe(413);expect(()=>createLiuiServer({host:"0.0.0.0",persistence:false})).toThrow(/loopback/);
+  const response=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(spec)});expect(response.status).toBe(413);expect(()=>createLiuiServer({host:"0.0.0.0",persistence:false})).toThrow(/loopback/);
  });
  it("rejects cross-origin browser requests and non-JSON submissions",async()=>{
   dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));await start();
