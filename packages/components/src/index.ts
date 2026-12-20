@@ -8,8 +8,8 @@ export const componentDefinitions:ComponentDefinition[]=[
  {type:"Chart",description:"Chart from structured data.",allowedProps:["title","chartType","data","xKey","series"],acceptsChildren:false},
  {type:"Table",description:"Structured tabular data.",allowedProps:["columns","rows","pageSize"],acceptsChildren:false},
  {type:"Button",description:"Invokes a registered action.",allowedProps:["label","variant","disabled"],acceptsChildren:false},
- {type:"Input",description:"Text or numeric input.",allowedProps:["label","value","placeholder","inputType"],acceptsChildren:false},
- {type:"Select",description:"Selection from a fixed option list.",allowedProps:["label","value","options"],acceptsChildren:false},
+ {type:"Input",description:"Text or numeric input.",allowedProps:["label","value","placeholder","inputType","stateKey"],acceptsChildren:false},
+ {type:"Select",description:"Selection from a fixed option list.",allowedProps:["label","value","options","stateKey"],acceptsChildren:false},
  {type:"Alert",description:"Informational, warning, or error message.",allowedProps:["title","message","severity"],acceptsChildren:false}
 ];
 export function createDefaultRegistry(){const registry=new ComponentRegistry();for(const definition of componentDefinitions)registry.register(definition);return registry;}
