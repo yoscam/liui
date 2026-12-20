@@ -11,7 +11,12 @@
 - Dispatch refuses undeclared actions and declared actions without a registered handler.
 - Action handlers receive a deep-cloned, recursively frozen snapshot of UI state; no model-generated code is evaluated.
 - React renders model-provided strings as text; no raw HTML injection path is provided.
-- The local HTTP service binds only to loopback and applies a request-body size limit.\n- JSON POST endpoints require `Content-Type: application/json`; browser requests with an unapproved `Origin` or `Sec-Fetch-Site: cross-site` are rejected.\n- The default browser-origin allowlist is the local Vite Studio origin (`localhost:5173` and `127.0.0.1:5173`); additional exact origins can be configured explicitly.\n- Schema input is bounded by serialized size, structural depth, and value count before recursive schema parsing.\n- Component-specific property rules validate value types, ranges, enums, and required fields.\n- Persistence startup enforces the 2,000-entry limit, validates timestamps, and caps the store file at 64 MB.
+- The local HTTP service binds only to loopback and applies a request-body size limit.
+- JSON POST endpoints require `Content-Type: application/json`; browser requests with an unapproved `Origin` or `Sec-Fetch-Site: cross-site` are rejected.
+- The default browser-origin allowlist is the local Vite Studio origin (`localhost:5173` and `127.0.0.1:5173`); additional exact origins can be configured explicitly.
+- Schema input is bounded by serialized size, structural depth, and value count before recursive schema parsing.
+- Component-specific property rules validate value types, ranges, enums, and required fields.
+- Persistence startup enforces the 2,000-entry limit, validates timestamps, and caps the store file at 64 MB.
 - The HTTP service does not enable CORS or fetch arbitrary URLs.
 - Persisted specs are validated on write and again when the store is loaded. Writes use a temporary file followed by atomic rename.
 - MCP tools expose only validation, storage, listing, retrieval and component discovery; they cannot execute UI actions.
