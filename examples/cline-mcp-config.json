@@ -2,7 +2,7 @@
   "mcpServers": {
     "liui": {
       "command": "pnpm",
-      "args": ["--filter", "@liui/server", "dev:mcp"],
+      "args": ["--silent", "--filter", "@liui/server", "dev:mcp"],
       "cwd": "C:/path/to/liui",
       "env": {
         "LIUI_API_URL": "http://127.0.0.1:4317"
