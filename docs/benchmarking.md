@@ -36,3 +36,7 @@ pnpm benchmark:run -- --input .\qwen4-attempts.jsonl --out .\results\qwen4
 ```
 
 The fixture in `packages/benchmark/fixtures/example-attempts.jsonl` demonstrates the record format; it is a synthetic harness check, not a model benchmark result. The harness does not currently automate browser rendering or visual comparison.
+
+## Results
+
+The first baseline is the Qwen4-35B-A3B pilot in [docs/results/qwen4-m6-v1](results/qwen4-m6-v1/README.md): 54 first-pass generations (6 tasks x 3 tracks x 3 repetitions) with the frozen M6 prompts. It is an exploratory single-model pilot and does not show that any track is better than another.
