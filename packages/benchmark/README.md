@@ -6,7 +6,7 @@ A deterministic evaluator for generated UI artifacts across **HTML**, **React**,
 
 From the repository root: `pnpm install`, `pnpm benchmark:check`, and `pnpm --filter @liui/benchmark test`.
 
-The four versioned tasks in `tasks/` include a prompt, expected behaviors, lightweight automated checks, and reference outputs for all three tracks. LIUI references are checked against the actual runtime registry.
+The six versioned tasks in `tasks/` include a prompt, expected behaviors, lightweight automated checks, and reference outputs for all three tracks. LIUI references are checked against the actual runtime registry.
 
 ## Attempt JSONL format
 
