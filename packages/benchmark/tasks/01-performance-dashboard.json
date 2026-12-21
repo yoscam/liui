@@ -27,6 +27,14 @@
       "Chart",
       "Table",
       "Alert"
+    ],
+    "liuiText": [
+      "Requests",
+      "p95 latency",
+      "Error rate",
+      "Traffic",
+      "Slow endpoints",
+      "Latency exceeds target"
     ]
   },
   "referenceOutputs": {
