@@ -26,6 +26,12 @@
       "Table",
       "Metric",
       "Alert"
+    ],
+    "liuiText": [
+      "Total services",
+      "Payments",
+      "Search",
+      "Degraded"
     ]
   },
   "referenceOutputs": {
