@@ -48,7 +48,7 @@ pnpm benchmark:check
 pnpm --filter @liui/benchmark test
 ```
 
-Create a separate working directory for raw outputs; do not commit personal run results unless you explicitly want them in the repository. Copy the metadata template and fill every `REPLACE`, `VERIFY` and `RECORD` field before generating outputs.
+Create a separate working directory for raw outputs; do not commit personal run results unless you explicitly want them in the repository. Copy the metadata template and fill every `REPLACE`, `VERIFY` and `RECORD` field before generating outputs. The template is a checklist, not a validated measurement: do not leave placeholders in the final `run-metadata.json`.
 
 ```powershell
 New-Item -ItemType Directory -Force .\benchmark-runs\qwen4-m6-v1\raw | Out-Null
