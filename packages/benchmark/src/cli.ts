@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {createSummary,evaluateRecords,loadTasks,parseInputJsonl,writeReport} from "./evaluate.js";
+import {createSummary,evaluateRecords,loadTasks,parseHumanRatings,parseInputJsonl,writeReport} from "./evaluate.js";
 import type {HumanRating} from "./types.js";
 const repoRoot=resolve(fileURLToPath(new URL("../../../",import.meta.url)));
 const [command,...args]=process.argv.slice(2);
@@ -14,7 +14,7 @@ try{
   const inputPath=resolve(repoRoot,input),outputDir=resolve(repoRoot,option("--out")??"benchmark-results");
   const records=parseInputJsonl(readFileSync(inputPath,"utf8")),tasks=loadTasks(),evaluated=evaluateRecords(records,tasks);
   const metadata=option("--metadata")?readJsonFile<Record<string,unknown>>(option("--metadata")!):{};
-  const ratings=option("--ratings")?readJsonFile<HumanRating[]>(option("--ratings")!):undefined;
+  const ratings=option("--ratings")?parseHumanRatings(readFileSync(resolve(repoRoot,option("--ratings")!),"utf8"),records,tasks):undefined;
   const summary=createSummary(evaluated,{...metadata,inputFile:input,taskSetVersion:"1.0"},ratings);
   writeReport(summary,outputDir);console.log(`Evaluated ${evaluated.length} attempts. Reports written to ${outputDir}`);
  }else throw new Error("Commands: check | run");
