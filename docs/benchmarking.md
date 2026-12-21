@@ -1,6 +1,6 @@
 # LIUI generation benchmark
 
-M6 introduces a model-independent benchmark task corpus and evaluator. The package is at `packages/benchmark`; its detailed input format and commands are documented in that package's README.
+M6 provides a six-task, model-independent benchmark corpus and deterministic evaluator. The package is at `packages/benchmark`; input format and commands are documented in its README. The frozen baseline prompts are in [benchmark-prompts.md](benchmark-prompts.md), and the local Qwen4 procedure is in [qwen4-benchmark-runbook.md](qwen4-benchmark-runbook.md).
 
 ## Comparison tracks
 
@@ -18,8 +18,8 @@ The current HTML/React checks are intentionally basic. They are useful for catch
 
 ## Recommended experiment protocol
 
-- Freeze task-set and prompt versions before a comparison.
-- Run each task at least three times per model/track for a small pilot; increase repetitions before drawing conclusions.
+- Freeze task-set and prompt versions before a comparison. The initial baseline uses `m6-html-v1`, `m6-react-v1` and `m6-liui-v1`.
+- Run each of the six tasks at least three times per model/track for a small pilot (54 first-pass generations); increase repetitions before drawing conclusions.
 - Record model name and quantization, provider/runtime, decoding parameters, context length, prompt version, hardware, duration and token usage.
 - Keep raw generated output and each repair attempt.
 - Report per-task results and sample sizes alongside aggregate metrics.
@@ -28,11 +28,11 @@ The current HTML/React checks are intentionally basic. They are useful for catch
 
 ## Local Qwen4 workflow
 
-For LM Studio, record the exact GGUF/quantization and context/offload settings in each JSONL record's `settings`. The evaluator does not call LM Studio; generate outputs with your preferred client (Cline or a small script), export the raw responses to JSONL, then run:
+For LM Studio, record the exact GGUF/quantization and context/offload settings in each JSONL record's `settings`. The evaluator does not call LM Studio; generate outputs using fresh LM Studio sessions, retain raw responses, export them to JSONL, then run:
 
 ```powershell
 pnpm benchmark:check
 pnpm benchmark:run -- --input .\qwen4-attempts.jsonl --out .\results\qwen4
 ```
 
-The fixture in `packages/benchmark/fixtures/example-attempts.jsonl` demonstrates the record format; it is a synthetic harness check, not a model benchmark result.
+The fixture in `packages/benchmark/fixtures/example-attempts.jsonl` demonstrates the record format; it is a synthetic harness check, not a model benchmark result. The harness does not currently automate browser rendering or visual comparison.
