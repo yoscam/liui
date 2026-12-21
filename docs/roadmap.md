@@ -21,15 +21,15 @@ LIUI is a model-independent declarative UI layer for AI agents and interactive a
 
 ### M6 — Evaluation and benchmarking
 
-**Status:** In progress. The initial task corpus and deterministic evaluator are implemented; local model runs and broader quality calibration remain.
+**Status:** In progress. The six-task corpus, deterministic evaluator and frozen Qwen4 prompt/runbook are implemented; local model runs and broader quality calibration remain.
 
 **Goal:** Establish reproducible evidence for LIUI's central proposition: constrained declarative UI generation can be more efficient and reliable than generating conventional UI code directly.
 
 Scope:
 - Create a benchmark task set spanning dashboards, data tables, forms, settings, operational consoles and responsive layouts.
-- Provide task descriptions, reference specifications, expected behaviors and evaluation rubrics.
+- Provide task descriptions, reference specifications, expected behaviors and evaluation rubrics. (Initial six-task corpus implemented.)
 - Compare at least three tracks: direct HTML generation, direct React generation, and LIUI JSON generation. Include prompt variants within the LIUI track.
-- Build a repeatable harness for validating outputs, recording generation attempts and producing machine-readable results.
+- Build a repeatable harness for validating outputs, recording generation attempts and producing machine-readable results. (Implemented; local inference remains external.)
 - Measure input/output token counts where provider metadata makes them available, first-pass validity, repair attempts, time-to-valid-spec, component coverage and task completion.
 - Separate objective automated metrics from human visual/interaction ratings; do not treat schema validity as a proxy for visual quality.
 - Document model, provider, decoding settings, prompt version, runtime version and hardware for every run.
