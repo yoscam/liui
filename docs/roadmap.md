@@ -21,7 +21,7 @@ LIUI is a model-independent declarative UI layer for AI agents and interactive a
 
 ### M6 — Evaluation and benchmarking
 
-**Status:** In progress. The six-task corpus, deterministic evaluator and frozen Qwen4 prompt/runbook are implemented; local model runs and broader quality calibration remain.
+**Status:** Baseline-ready; local model runs and broader quality calibration remain. The six-task corpus, deterministic evaluator, frozen Qwen4 prompt/runbook, task-level reporting and human-rating validation are implemented. Dependencies are now locked with a committed `pnpm-lock.yaml`, exact pnpm version enforcement and frozen-lockfile CI.
 
 **Goal:** Establish reproducible evidence for LIUI's central proposition: constrained declarative UI generation can be more efficient and reliable than generating conventional UI code directly.
 
