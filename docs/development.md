@@ -60,7 +60,7 @@ The API validates against both the versioned schema and runtime component regist
 
 ## Benchmarking (M6)
 
-The `@liui/benchmark` package provides four tasks with reference HTML, React and LIUI outputs. It evaluates JSONL generation attempts, groups retries by run ID, validates LIUI outputs against the runtime registry, and exports JSON and Markdown reports. See [benchmarking.md](benchmarking.md) and [the package README](../packages/benchmark/README.md).
+The `@liui/benchmark` package provides six tasks with reference HTML, React and LIUI outputs. It evaluates JSONL generation attempts, groups retries by run ID, validates LIUI outputs against the runtime registry, and exports JSON and Markdown reports. See [benchmarking.md](benchmarking.md) and [the package README](../packages/benchmark/README.md).
 
 CI validates the task corpus and runs deterministic evaluator tests; model inference remains an optional local run and requires no cloud credentials.
 
