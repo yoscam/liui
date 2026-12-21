@@ -48,7 +48,10 @@ describe("LIUI HTTP API",()=>{
   expect((await post({})).status).toBe(415);
   expect((await post({"content-type":"application/json",origin:"https://attacker.example"})).status).toBe(403);
   expect((await post({"content-type":"application/json",origin:"http://localhost:5173","sec-fetch-site":"cross-site"})).status).toBe(403);
-  expect((await post({"content-type":"application/json",origin:"http://localhost:5173","sec-fetch-site":"same-site"})).status).toBe(200);\n  const invalid={...spec,root:[{type:"Metric",props:{label:42,value:12}}]};\n  const propResponse=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(invalid)});\n  expect(propResponse.status).toBe(422);
+  expect((await post({"content-type":"application/json",origin:"http://localhost:5173","sec-fetch-site":"same-site"})).status).toBe(200);
+  const invalid={...spec,root:[{type:"Metric",props:{label:42,value:12}}]};
+  const propResponse=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(invalid)});
+  expect(propResponse.status).toBe(422);
  });
  it("rejects oversized persistence stores and invalid timestamps at startup",()=>{
   dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));
