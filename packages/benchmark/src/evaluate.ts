@@ -4,7 +4,7 @@ import {fileURLToPath} from "node:url";
 import {createDefaultRegistry} from "@liui/components";
 import {validateForRuntime} from "@liui/runtime";
 import type {UiNode} from "@liui/schema";
-import type {BenchmarkAttempt,BenchmarkTask,BenchmarkTrack,EvaluatedAttempt,BenchmarkSummary,HumanRating} from "./types.js";
+import type {BenchmarkAttempt,BenchmarkTask,BenchmarkTrack,EvaluatedAttempt,BenchmarkSummary,HumanRating,BenchmarkAggregate} from "./types.js";
 
 const registry=createDefaultRegistry();
 const tracks:BenchmarkTrack[]=["html","react","liui"];
@@ -66,25 +66,50 @@ export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):Eva
  return {...attempt,valid,errors,featureCoverage:total?coveredFeatures.length/total:0,coveredFeatures,missingFeatures};
 }
 
-function aggregate(attempts:EvaluatedAttempt[]){
+function aggregate(attempts:EvaluatedAttempt[]):BenchmarkAggregate{
  const groups=new Map<string,EvaluatedAttempt[]>();
  for(const attempt of attempts){const key=[attempt.runId,attempt.taskId,attempt.track,attempt.model,attempt.provider,attempt.promptVersion].join("|");groups.set(key,[...(groups.get(key)??[]),attempt]);}
  const runs=[...groups.values()].map(items=>items.sort((a,b)=>a.attempt-b.attempt));
  const first=runs.map(items=>items[0]!.valid),eventual=runs.map(items=>items.some(item=>item.valid));
  const attemptsToValid=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[index+1];});
  const times=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[items.slice(0,index+1).reduce((sum,item)=>sum+item.durationMs,0)];});
- const inputTokens=attempts.every(item=>item.usage?.inputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.inputTokens??0),0):null;
- const outputTokens=attempts.every(item=>item.usage?.outputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.outputTokens??0),0):null;
+ const inputTokens=attempts.length>0&&attempts.every(item=>item.usage?.inputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.inputTokens??0),0):null;
+ const outputTokens=attempts.length>0&&attempts.every(item=>item.usage?.outputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.outputTokens??0),0):null;
  return {taskRuns:runs.length,firstPassValidRate:rate(first),eventualValidRate:rate(eventual),meanAttemptsToValid:mean(attemptsToValid),meanTimeToValidMs:mean(times),inputTokens,outputTokens};
 }
+export function parseHumanRatings(content:string,attempts:BenchmarkAttempt[],tasks:BenchmarkTask[]):HumanRating[]{
+ let parsed:unknown;try{parsed=JSON.parse(content);}catch{throw new Error("Human ratings file must contain valid JSON");}
+ if(!Array.isArray(parsed))throw new Error("Human ratings must be a JSON array");
+ const taskIds=new Set(tasks.map(task=>task.id));
+ const runGroups=new Map<string,Set<string>>();
+ for(const attempt of attempts){const keys=runGroups.get(attempt.runId)??new Set<string>();keys.add(attempt.taskId+"|"+attempt.track);runGroups.set(attempt.runId,keys);}
+ const seen=new Set<string>();
+ return parsed.map((value,index)=>{
+  if(!isRecord(value))throw new Error("Human rating "+(index+1)+" must be an object");
+  const rating=value as unknown as HumanRating;
+  if(typeof rating.runId!=="string"||!rating.runId.trim()||typeof rating.taskId!=="string"||!rating.taskId.trim()||!tracks.includes(rating.track))throw new Error("Human rating "+(index+1)+" requires runId, taskId and a valid track");
+  if(!taskIds.has(rating.taskId))throw new Error("Human rating "+(index+1)+" references unknown task: "+rating.taskId);
+  if(!Number.isInteger(rating.visual)||rating.visual<1||rating.visual>5||!Number.isInteger(rating.interaction)||rating.interaction<1||rating.interaction>5)throw new Error("Human rating "+(index+1)+" scores must be integers from 1 to 5");
+  if(rating.reviewer!==undefined&&typeof rating.reviewer!=="string")throw new Error("Human rating "+(index+1)+" reviewer must be a string");
+  if(rating.notes!==undefined&&typeof rating.notes!=="string")throw new Error("Human rating "+(index+1)+" notes must be a string");
+  if(!runGroups.get(rating.runId)?.has(rating.taskId+"|"+rating.track))throw new Error("Human rating "+(index+1)+" does not match a recorded run/task/track");
+  const key=rating.runId+"|"+(rating.reviewer??"");
+  if(seen.has(key))throw new Error("Duplicate human rating for run "+rating.runId+" and reviewer "+(rating.reviewer??"(unspecified)"));
+  seen.add(key);return rating;
+ });
+}
 export function createSummary(attempts:EvaluatedAttempt[],runMetadata:Record<string,unknown>={},humanRatings?:HumanRating[]):BenchmarkSummary{
- const byTrack:BenchmarkSummary["byTrack"]={};for(const track of tracks)byTrack[track]=aggregate(attempts.filter(item=>item.track===track));
- return {schemaVersion:"1.0",generatedAt:new Date().toISOString(),runMetadata,totals:{attempts:attempts.length,...aggregate(attempts)},byTrack,attempts,...(humanRatings?{humanRatings}:{})};
+ const byTrack:BenchmarkSummary["byTrack"]={html:aggregate(attempts.filter(item=>item.track==="html")),react:aggregate(attempts.filter(item=>item.track==="react")),liui:aggregate(attempts.filter(item=>item.track==="liui"))};
+ const byTask:BenchmarkSummary["byTask"]={};
+ for(const taskId of new Set(attempts.map(item=>item.taskId))){byTask[taskId]={};for(const track of tracks){const matching=attempts.filter(item=>item.taskId===taskId&&item.track===track);if(matching.length)byTask[taskId]![track]=aggregate(matching);}}
+ return {schemaVersion:"1.0",generatedAt:new Date().toISOString(),runMetadata,totals:{attempts:attempts.length,...aggregate(attempts)},byTrack,byTask,attempts,...(humanRatings?{humanRatings}:{})};
 }
 export function renderMarkdown(summary:BenchmarkSummary):string{
  const pct=(value:number|null)=>value===null?"n/a":(value*100).toFixed(1)+"%";const ms=(value:number|null)=>value===null?"n/a":value.toFixed(0)+" ms";
  const lines=["# LIUI benchmark report","","Generated: "+summary.generatedAt,"","## Run metadata","","```json",JSON.stringify(summary.runMetadata,null,2),"```","","## Results by track","","| Track | Task runs | First-pass valid | Eventual valid | Mean attempts to valid | Mean time to valid | Input tokens | Output tokens |","|---|---:|---:|---:|---:|---:|---:|---:|"];
  for(const [track,result] of Object.entries(summary.byTrack))lines.push(`| ${track} | ${result.taskRuns} | ${pct(result.firstPassValidRate)} | ${pct(result.eventualValidRate)} | ${result.meanAttemptsToValid?.toFixed(2)??"n/a"} | ${ms(result.meanTimeToValidMs)} | ${result.inputTokens??"n/a"} | ${result.outputTokens??"n/a"} |`);
+ lines.push("","## Results by task and track","","| Task | Track | Task runs | First-pass valid | Eventual valid | Mean attempts to valid | Mean time to valid |","|---|---|---:|---:|---:|---:|---:|");
+ for(const [taskId,taskResults] of Object.entries(summary.byTask))for(const [track,result] of Object.entries(taskResults))lines.push(`| ${taskId} | ${track} | ${result.taskRuns} | ${pct(result.firstPassValidRate)} | ${pct(result.eventualValidRate)} | ${result.meanAttemptsToValid?.toFixed(2)??"n/a"} | ${ms(result.meanTimeToValidMs)} |`);
  lines.push("","## Attempt details","","| Run | Task | Track | Model | Attempt | Valid | Feature coverage | Duration | Errors |","|---|---|---|---|---:|---|---:|---:|---|");
  for(const item of summary.attempts)lines.push(`| ${item.runId} | ${item.taskId} | ${item.track} | ${item.model} | ${item.attempt} | ${item.valid?"yes":"no"} | ${(item.featureCoverage*100).toFixed(0)}% | ${item.durationMs} ms | ${item.errors.join("; ").replace(/\|/g,"/")||"—"} |`);
  lines.push("","## Human ratings","","Visual and interaction ratings are stored separately from automated validity.");

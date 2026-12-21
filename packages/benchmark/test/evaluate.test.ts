@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {createSummary,evaluateAttempt,evaluateRecords,loadTasks,parseInputJsonl,renderMarkdown} from "../src/evaluate.js";
+import {createSummary,evaluateAttempt,evaluateRecords,loadTasks,parseHumanRatings,parseInputJsonl,renderMarkdown} from "../src/evaluate.js";
 import type {BenchmarkAttempt} from "../src/types.js";
 const tasks=loadTasks(),task=tasks[0]!;
 const base:BenchmarkAttempt={runId:"replicate-1",taskId:task.id,track:"liui",model:"test-model",provider:"local",promptVersion:"test-v1",attempt:1,output:JSON.stringify(task.referenceOutputs.liui),durationMs:125,usage:{inputTokens:100,outputTokens:50}};
@@ -30,6 +30,15 @@ describe("M6 benchmark evaluator",()=>{
   expect(summary.totals.taskRuns).toBe(1);
   expect(summary.totals.firstPassValidRate).toBe(1);
   expect(renderMarkdown(summary)).toContain("Results by track");
+  expect(renderMarkdown(summary)).toContain("Results by task and track");
+  expect(summary.byTask[task.id]?.liui?.taskRuns).toBe(1);
+ });
+ it("validates human ratings and matches them to recorded runs",()=>{
+  const rating={runId:base.runId,taskId:base.taskId,track:base.track,visual:4,interaction:5,notes:"Clear hierarchy"};
+  expect(parseHumanRatings(JSON.stringify([rating]),[base],tasks)).toEqual([rating]);
+  expect(()=>parseHumanRatings(JSON.stringify([{...rating,visual:6}]),[base],tasks)).toThrow(/1 to 5/);
+  expect(()=>parseHumanRatings(JSON.stringify([{...rating,runId:"missing"}]),[base],tasks)).toThrow(/does not match/);
+  expect(()=>parseHumanRatings("{}",[base],tasks)).toThrow(/JSON array/);
  });
  it("does not invent token totals when usage is missing",()=>{const withoutUsage={...base};delete withoutUsage.usage;expect(createSummary([evaluateAttempt(withoutUsage,task)]).totals.inputTokens).toBeNull();});
 });

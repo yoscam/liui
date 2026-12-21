@@ -120,7 +120,7 @@ Rate each output separately from 1–5:
 - **Visual quality:** hierarchy, spacing, typography, responsive behavior, density and visual consistency.
 - **Interaction quality:** controls are understandable, states are represented, labels/accessibility basics, and actions are communicated honestly.
 
-Use the same rubric and reviewer for all tracks. Record notes and do not combine these scores with schema validity or token metrics. LIUI specs can be previewed through LIUI Studio; HTML/React should be rendered in equivalent isolated preview shells. The current M6 evaluator accepts a separate human-ratings JSON file.
+Use the same rubric and reviewer for all tracks. Record notes and do not combine these scores with schema validity or token metrics. LIUI specs can be previewed through LIUI Studio; HTML/React should be rendered in equivalent isolated preview shells. The current M6 evaluator accepts a separate human-ratings JSON file. Each entry requires `runId`, `taskId`, `track`, `visual` and `interaction`; both scores must be integers from 1 to 5. Optional `reviewer` and `notes` fields are supported. Ratings must match a recorded generation run. See `packages/benchmark/fixtures/example-human-ratings.json` for the exact structure.
 
 ## 8. Interpretation
 
