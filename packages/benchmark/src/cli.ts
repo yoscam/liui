@@ -14,7 +14,7 @@ try{
   const records=parseInputJsonl(readFileSync(inputPath,"utf8")),tasks=loadTasks(),evaluated=evaluateRecords(records,tasks);
   const metadata=option("--metadata")?readJsonFile<Record<string,unknown>>(option("--metadata")!):{};
   const ratings=option("--ratings")?parseHumanRatings(readFileSync(resolve(repoRoot,option("--ratings")!),"utf8"),records,tasks):undefined;
-  const summary=createSummary(evaluated,{...metadata,inputFile:input,taskSetVersion:"1.1"},ratings);
+  const summary=createSummary(evaluated,{...metadata,inputFile:input,taskSetVersion:"1.2"},ratings);
   writeReport(summary,outputDir);console.log(`Evaluated ${evaluated.length} attempts. Reports written to ${outputDir}`);
  }else throw new Error("Commands: check | run");
 }catch(error){console.error(error instanceof Error?error.message:String(error));process.exitCode=1;}

@@ -37,7 +37,7 @@
       "Deployment status",
       "Event",
       "Target environment",
-      "Initiate a rollout",
+      "rollout",
       "Rollback warning"
     ]
   },

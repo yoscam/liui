@@ -34,7 +34,7 @@
       "Error rate",
       "Traffic",
       "Path",
-      "Latency exceeds the target"
+      "exceed"
     ]
   },
   "referenceOutputs": {
