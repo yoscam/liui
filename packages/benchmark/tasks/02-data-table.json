@@ -1,0 +1,90 @@
+{
+  "id": "data-table",
+  "category": "data-table",
+  "title": "Environment inventory table",
+  "prompt": "Create an environment inventory interface for platform engineers. Include a title, a table of service name, environment, owner and status, plus a summary of total services and a warning for services that are degraded. Make the table easy to scan.",
+  "expectedBehaviors": [
+    "Inventory title",
+    "Service inventory with owner and status",
+    "Total service summary",
+    "Degraded service warning"
+  ],
+  "checks": {
+    "html": [
+      "<table",
+      "service",
+      "owner",
+      "degraded"
+    ],
+    "react": [
+      "function",
+      "service",
+      "owner",
+      "degraded"
+    ],
+    "liuiComponents": [
+      "Table",
+      "Metric",
+      "Alert"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Environment inventory</h1><article><h2>Total services</h2><strong>12</strong></article><table><thead><tr><th>Service</th><th>Environment</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>Payments</td><td>Production</td><td>Platform</td><td>Healthy</td></tr><tr><td>Search</td><td>Staging</td><td>Discovery</td><td>Degraded</td></tr></tbody></table><p role=\"alert\">Search is degraded</p></main>",
+    "react": "export default function EnvironmentInventory(){return <main><h1>Environment inventory</h1><Metric label=\"Total services\" value={12}/><ServiceTable columns={[\"Service\",\"Environment\",\"Owner\",\"Status\"]}/><Alert>Search is degraded</Alert></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-environment-inventory",
+      "title": "Environment inventory",
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "vertical",
+            "gap": 12
+          },
+          "children": [
+            {
+              "type": "Metric",
+              "props": {
+                "label": "Total services",
+                "value": 12
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Service",
+                  "Environment",
+                  "Owner",
+                  "Status"
+                ],
+                "rows": [
+                  [
+                    "Payments",
+                    "Production",
+                    "Platform",
+                    "Healthy"
+                  ],
+                  [
+                    "Search",
+                    "Staging",
+                    "Discovery",
+                    "Degraded"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "message": "Search is degraded"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
