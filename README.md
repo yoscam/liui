@@ -75,7 +75,7 @@ Validation failures return HTTP 422 with structured errors. Duplicate IDs return
 
 ## Benchmarking
 
-The initial four-task corpus compares direct HTML, React and LIUI JSON generation. Run `pnpm benchmark:check` to validate task/reference assets, or see [docs/benchmarking.md](docs/benchmarking.md) for JSONL input, local model runs and report generation. The harness does not invoke an LLM; Qwen4/LM Studio runs are performed locally and then evaluated.
+The six-task corpus compares direct HTML, React and LIUI JSON generation. Run `pnpm benchmark:check` to validate task/reference assets. See [the benchmark overview](docs/benchmarking.md), [frozen prompt pack](docs/benchmark-prompts.md) and [Qwen4 local runbook](docs/qwen4-benchmark-runbook.md) for the reproducible workflow. The harness does not invoke an LLM; model runs are performed separately and then evaluated.
 
 ## Security model
 
