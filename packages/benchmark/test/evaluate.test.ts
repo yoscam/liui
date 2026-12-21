@@ -31,5 +31,5 @@ describe("M6 benchmark evaluator",()=>{
   expect(summary.totals.firstPassValidRate).toBe(1);
   expect(renderMarkdown(summary)).toContain("Results by track");
  });
- it("does not invent token totals when usage is missing",()=>expect(createSummary([evaluateAttempt({...base,usage:undefined},task)]).totals.inputTokens).toBeNull());
+ it("does not invent token totals when usage is missing",()=>{const withoutUsage={...base};delete withoutUsage.usage;expect(createSummary([evaluateAttempt(withoutUsage,task)]).totals.inputTokens).toBeNull();});
 });
