@@ -2,13 +2,13 @@
 
 ## Requirements
 
-- Node.js 20.18 or newer
-- pnpm 10
+- Node.js 20.18–22.x
+- pnpm 10.26.1 (the exact version is pinned in `package.json` and enforced by `.npmrc`)
 
 ## Setup
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 pnpm benchmark:check
@@ -62,7 +62,7 @@ The API validates against both the versioned schema and runtime component regist
 
 The `@liui/benchmark` package provides six tasks with reference HTML, React and LIUI outputs. It evaluates JSONL generation attempts, groups retries by run ID, validates LIUI outputs against the runtime registry, and exports JSON and Markdown reports. See [benchmarking.md](benchmarking.md) and [the package README](../packages/benchmark/README.md).
 
-CI validates the task corpus and runs deterministic evaluator tests; model inference remains an optional local run and requires no cloud credentials.
+CI uses `pnpm install --frozen-lockfile`, then validates the task corpus and runs deterministic evaluator tests. Model inference remains an optional local run and requires no cloud credentials.
 
 ## Tests
 

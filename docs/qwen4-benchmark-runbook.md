@@ -9,7 +9,7 @@ This runbook executes the M6 baseline against the six versioned tasks and three 
 - 6 tasks × 3 tracks × 3 repetitions = **54 first-pass generations**.
 - Start every repetition in a fresh chat/session with no previous task context.
 - Randomize or rotate track order between repetitions to reduce order/fatigue effects.
-- Freeze the task files, prompt pack and repository commit for the entire run.
+- Freeze the task files, prompt pack, `pnpm-lock.yaml` and repository commit for the entire run. Record the exact baseline commit SHA in run metadata.
 - Do not change model settings or prompts midway. If a setting changes, start a new run label.
 - Record first-pass output before attempting any repair. Repairs are optional for the first pilot; if used, use the shared repair prompt and retain all attempts.
 
@@ -34,16 +34,16 @@ The current known local setup is:
 
 Treat this as a starting record, not an assertion that every setting is still unchanged. Verify each value in LM Studio before the experiment. Also record the exact model file/revision, OS build, NVIDIA driver, temperature/power mode if practical, and whether the model was already loaded.
 
-**Important:** do not change context length, GPU offload, CPU threads, quantization, temperature, top-p, top-k, repeat penalty or other decoding settings between tracks. Record the actual values, including defaults. If any setting is unknown, write `unknown`; do not guess.
+**Important:** do not change context length, GPU offload, CPU threads, quantization, temperature, top-p, top-k, repeat penalty or other decoding settings between tracks. Record the actual values, including defaults. If any setting is unknown, write `unknown`; do not guess. The repository now commits `pnpm-lock.yaml` and CI verifies it with a frozen install; do not run `pnpm update` or regenerate the lockfile during the baseline.
 
 ## 3. Prepare the workspace
 
-From an updated local clone on the benchmark commit:
+From an updated local clone on the benchmark commit (the lockfile and exact package-manager version are committed; do not regenerate dependencies during the experiment):
 
 ```powershell
 git checkout main
 git pull origin main
-pnpm install
+pnpm install --frozen-lockfile
 pnpm benchmark:check
 pnpm --filter @liui/benchmark test
 ```
@@ -103,6 +103,7 @@ pnpm benchmark:run -- --input .\benchmark-runs\qwen4-m6-v1\qwen4-attempts.jsonl 
 
 The metadata JSON should include at least:
 - `experimentId`, date, repository commit and task-set revision
+- pnpm version (`10.26.1`), Node.js version, and lockfile SHA
 - model file, quantization, provider/runtime versions
 - OS, CPU, GPU, RAM and power/thermal conditions
 - all decoding parameters and context settings

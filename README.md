@@ -21,12 +21,12 @@ See the [UI examples gallery](docs/examples.md) for illustrated performance dash
 
 ## Quick start
 
-Requirements: Node.js 20.18+, pnpm 10.
+Requirements: Node.js 20.18–22.x and pnpm 10.26.1 (enforced by the repository configuration).
 
 Terminal 1 — API:
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev:api
 ```
 
@@ -75,7 +75,7 @@ Validation failures return HTTP 422 with structured errors. Duplicate IDs return
 
 ## Benchmarking
 
-The six-task corpus compares direct HTML, React and LIUI JSON generation. Run `pnpm benchmark:check` to validate task/reference assets. See [the benchmark overview](docs/benchmarking.md), [frozen prompt pack](docs/benchmark-prompts.md) and [Qwen4 local runbook](docs/qwen4-benchmark-runbook.md) for the reproducible workflow. The harness does not invoke an LLM; model runs are performed separately and then evaluated.
+The six-task corpus compares direct HTML, React and LIUI JSON generation. Dependencies are pinned in `pnpm-lock.yaml`; use `pnpm install --frozen-lockfile` for reproducible installs. Run `pnpm benchmark:check` to validate task/reference assets. See [the benchmark overview](docs/benchmarking.md), [frozen prompt pack](docs/benchmark-prompts.md) and [Qwen4 local runbook](docs/qwen4-benchmark-runbook.md) for the reproducible workflow. The harness does not invoke an LLM; model runs are performed separately and then evaluated.
 
 ## Security model
 
