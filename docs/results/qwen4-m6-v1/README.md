@@ -80,7 +80,8 @@ LIUI generations are shorter and faster, but its prompt is about 2.5x larger bec
    - One more run (`performance-dashboard` r3) is schema-valid but too short and is missing required components.
    - `user-settings` fails in all 3 LIUI repetitions (v1 and v2), so it is a systematic weak spot rather than noise.
 3. **HTML failures are partly check artefacts too.** `operations-console` HTML fails the `<table` check in 3/3 repetitions although the prompt never asks for a table. It passes under v2.
-4. **Repetitions disagree often.** In 6 of the 18 task and track cells the three repetitions have mixed v1 pass/fail outcomes (`data-table` LIUI, `responsive-overview` HTML and React, `settings-form` React and LIUI, `user-settings` React). Single runs are unreliable at temperature 1.
+4. **Passing the checks does not mean the code builds.** When all 54 outputs were bundled for human review, 1 of the 18 React outputs (`settings-form` r1: two `export default` statements) failed to build, although it passes both v1 and v2. If "must build" were a requirement, React would be 13/18 (v1) and 16/18 (v2). The other 17 React outputs bundled. HTML outputs are displayed as generated and were not executed. The six LIUI failures above are the only other outputs that cannot be rendered.
+5. **Repetitions disagree often.** In 6 of the 18 task and track cells the three repetitions have mixed v1 pass/fail outcomes (`data-table` LIUI, `responsive-overview` HTML and React, `settings-form` React and LIUI, `user-settings` React). Single runs are unreliable at temperature 1.
 
 ## Post-hoc "checks v2"
 
