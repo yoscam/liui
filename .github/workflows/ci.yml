@@ -35,5 +35,8 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Validate benchmark corpus
+        run: pnpm benchmark:check
+
       - name: Build
         run: pnpm build
