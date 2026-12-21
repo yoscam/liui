@@ -22,6 +22,7 @@
 //   --limit <n>            stop after n new generations
 //   --timeout-min <n>      per-generation hard timeout (default 90)
 //   --model-label <text>   model label written to each record (default "<model.id>@<quantization>")
+//   --liui-prompt <v>      LIUI prompt version: m6-liui-v1 (default, frozen baseline) or m7-liui-v2 (docs/benchmark-prompts-liui-v2.md)
 //   --dry-run              print the plan and the first assembled prompt; call nothing
 //   --build-only           only rebuild attempts.jsonl from saved raw records
 //   --no-reasoning-effort  do not send reasoning_effort
@@ -77,7 +78,16 @@ const block = heading => {
 const shared = block("## Shared instruction");
 const trackInstruction = {html: block("## HTML track instruction"), react: block("## React track instruction"), liui: block("## LIUI track instruction")};
 const promptVersion = {html: "m6-html-v1", react: "m6-react-v1", liui: "m6-liui-v1"};
-const promptPackSha256 = createHash("sha256").update(promptDoc).digest("hex");
+let promptPackSha256 = createHash("sha256").update(promptDoc).digest("hex");
+// Optional LIUI prompt variant. The baseline pack and its hash stay untouched unless a variant is requested.
+const liuiPrompt = opt("--liui-prompt", "m6-liui-v1");
+if (liuiPrompt === "m7-liui-v2") {
+  const variantDoc = readFileSync(join(repo, "docs/benchmark-prompts-liui-v2.md"), "utf8");
+  const m = /```text\r?\n([\s\S]*?)\r?\n```/.exec(variantDoc.slice(variantDoc.indexOf("## LIUI track instruction (`m7-liui-v2`)")));
+  if (!m) fail("Missing LIUI instruction block in docs/benchmark-prompts-liui-v2.md");
+  trackInstruction.liui = m[1]; promptVersion.liui = liuiPrompt;
+  promptPackSha256 += " liui-variant " + liuiPrompt + " sha256 " + createHash("sha256").update(variantDoc).digest("hex");
+} else if (liuiPrompt !== "m6-liui-v1") fail("Unknown --liui-prompt " + liuiPrompt + " (use m6-liui-v1 or m7-liui-v2)");
 const assemble = (track, task) => [shared, trackInstruction[track], task.prompt].join("\n\n");
 
 // ---- tasks & plan --------------------------------------------------------
