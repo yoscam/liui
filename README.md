@@ -95,16 +95,18 @@ pnpm build
 
 The test suite includes persistence across restart and an MCP-client-to-Studio-read-path end-to-end test.
 
-See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), and [docs/security.md](docs/security.md).
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md), and the [product and engineering roadmap](docs/roadmap.md).
 
 ## Roadmap
 
-1. Foundation: schema, validation and component registry.
-2. Renderer: components, state and Studio preview.
-3. Agent integration: local HTTP API, MCP tools and typed client.
-4. Persistent agent-to-Studio workflow.
-5. Data and actions: richer binding and authorization.
-6. Benchmarks: compare JSON UI generation with HTML and React for token cost, correctness, iteration count and rendering quality.
+- **Completed — M0–M5:** foundation, renderer, agent integration, persistence workflow and hardening.
+- **Planned — M6:** evaluation and benchmarking of HTML, React and LIUI generation.
+- **Planned — M7:** prompt engineering and model guidance.
+- **Planned — M8:** component system v2.
+- **Planned — M9:** visual quality, real renderer screenshots and regression testing.
+- **Planned — M10:** secure hosted deployment and extensibility.
+
+See [docs/roadmap.md](docs/roadmap.md) for goals, scope, acceptance criteria, dependencies and cross-cutting principles.
 
 LIUI does not host or invoke an LLM. The coding agent communicates with its configured model provider and uses LIUI as a separate UI-specification service.
 

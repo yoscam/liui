@@ -61,10 +61,25 @@ The API validates against both the versioned schema and runtime component regist
 
 The server test suite covers API validation, duplicate IDs, size limits, persistence across restart, and an MCP client submitting a spec that the Studio read endpoints can immediately retrieve.
 
-## Milestones
+## Milestone history
 
-- M0: repository foundation, schema, registry and validation.
-- M1: React renderer, components, state model and preview.
-- M2: host-owned action registry, security tests and renderer hardening.
-- M3: loopback HTTP API, MCP agent tools, typed client and integration documentation.
-- M4: persistent spec store, Studio discovery/preview workflow and MCP-to-Studio end-to-end test.
+| Milestone | Scope | Status |
+|---|---|---|
+| M0 | Repository foundation, schema, registry and validation | Complete |
+| M1 | React renderer, components, state model and preview | Complete |
+| M2 | Host-owned action registry, security tests and renderer hardening | Complete |
+| M3 | Loopback HTTP API, MCP agent tools, typed client and integration documentation | Complete |
+| M4 | Persistent spec store, Studio discovery/preview workflow and MCP-to-Studio end-to-end test | Complete |
+| M5 | Validation preflight limits, component property contracts, browser-origin protections and persistence hardening | Complete |
+
+## Upcoming milestones
+
+The [product and engineering roadmap](roadmap.md) is the planning source of truth for M6–M10. The sequence is:
+
+- **M6 — Evaluation and benchmarking:** build task corpus, reference outputs, automated validation and comparable reports for HTML, React and LIUI generation.
+- **M7 — Prompt engineering and model guidance:** version prompt assets, few-shot examples and model-optional guidance; evaluate against the M6 regression set.
+- **M8 — Component system v2:** improve component contracts, layout, state and interaction semantics based on measured gaps.
+- **M9 — Visual quality and regression:** capture actual renderer output, add screenshot regression and accessibility checks.
+- **M10 — Deployment and extensibility:** design and validate authenticated hosted deployment, tenant isolation and trusted extension boundaries.
+
+M7 and M8 can proceed in parallel once M6 has a useful baseline. Hosted exposure remains out of scope until M10's security architecture and threat-model acceptance criteria are met.
