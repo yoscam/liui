@@ -73,8 +73,8 @@ function aggregate(attempts:EvaluatedAttempt[]):BenchmarkAggregate{
  const first=runs.map(items=>items[0]!.valid),eventual=runs.map(items=>items.some(item=>item.valid));
  const attemptsToValid=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[index+1];});
  const times=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[items.slice(0,index+1).reduce((sum,item)=>sum+item.durationMs,0)];});
- const inputTokens=attempts.every(item=>item.usage?.inputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.inputTokens??0),0):null;
- const outputTokens=attempts.every(item=>item.usage?.outputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.outputTokens??0),0):null;
+ const inputTokens=attempts.length>0&&attempts.every(item=>item.usage?.inputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.inputTokens??0),0):null;
+ const outputTokens=attempts.length>0&&attempts.every(item=>item.usage?.outputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.outputTokens??0),0):null;
  return {taskRuns:runs.length,firstPassValidRate:rate(first),eventualValidRate:rate(eventual),meanAttemptsToValid:mean(attemptsToValid),meanTimeToValidMs:mean(times),inputTokens,outputTokens};
 }
 export function parseHumanRatings(content:string,attempts:BenchmarkAttempt[],tasks:BenchmarkTask[]):HumanRating[]{
