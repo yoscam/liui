@@ -33,7 +33,7 @@
       "p95 latency",
       "Error rate",
       "Traffic",
-      "Slow endpoints",
+      "Path",
       "Latency exceeds target"
     ]
   },
