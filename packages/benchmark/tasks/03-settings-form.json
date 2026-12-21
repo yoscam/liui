@@ -28,6 +28,14 @@
       "Select",
       "Button",
       "Alert"
+    ],
+    "liuiText": [
+      "Service name",
+      "Environment",
+      "Replicas",
+      "Save",
+      "Cancel",
+      "Production changes require approval"
     ]
   },
   "referenceOutputs": {
