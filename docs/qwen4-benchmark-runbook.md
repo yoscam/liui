@@ -80,6 +80,27 @@ Recommended run IDs: `qwen4-m6-v1__<task-id>__<track>__r<1|2|3>`.
 - Record whether the UI automatically injects a system prompt or other context. If using Cline, its system prompt and project context can materially change the experiment; do not mix Cline-generated attempts with direct LM Studio attempts in the same baseline group.
 - Avoid parallel generations on this laptop. Run sequentially and note thermal throttling or background load.
 
+### Optional: scripted generation
+
+Sections 4–5 describe the manual LM Studio chat method. For a long run, `packages/benchmark/tools/lmstudio-generate.mjs` can drive LM Studio's OpenAI-compatible endpoint instead. It assembles prompts exactly as `docs/benchmark-prompts.md` defines, sends each as a fresh single user message (no system prompt), streams the response, and writes the raw answer, the reasoning text (kept separately), provider-reported token usage and wall-clock time to `<run-dir>/raw/`, then rebuilds `<run-dir>/attempts.jsonl`.
+
+```powershell
+$env:LM_API_TOKEN="<token from LM Studio > Developer > Server Settings > Manage Tokens>"
+node packages/benchmark/tools/lmstudio-generate.mjs --run-dir .\benchmark-runs\qwen4-m6-v1 --dry-run   # inspect the plan and first prompt
+node packages/benchmark/tools/lmstudio-generate.mjs --run-dir .\benchmark-runs\qwen4-m6-v1             # resumable; Ctrl+C is safe
+node packages/benchmark/tools/run-status.mjs --run-dir .\benchmark-runs\qwen4-m6-v1                    # progress, per-track timing, ETA
+```
+
+Rules for scripted runs:
+
+- Fill `run-metadata.json` first. `sampling.temperature`, `topP` and `topK` must be numbers; the script sends them explicitly with every request, together with `reasoning_effort` when `reasoning.reasoningEffort` is set. Do not change LM Studio settings during the run.
+- Record `sessionContext.client` as a scripted run. Do not mix scripted and manual attempts in the same baseline group; the two methods are not directly comparable.
+- Timing is client-side wall clock from request send to the end of the stream with the model already loaded. `usage.outputTokens` is the provider's `completion_tokens` and can include reasoning tokens; the reasoning text itself is stored in `raw/*.json`, not in the evaluated output.
+- Only the final answer is evaluated. If a model leaks reasoning or Markdown fences into the answer, that is preserved and counted, not stripped.
+- A failed or empty generation cannot be written to the JSONL (the evaluator rejects empty output). It is recorded in `raw/<id>.error.json`; report these separately and keep them in the denominator.
+- Run order is rotated per task and repetition so each track goes first equally often. The script runs repetition 1 for every task before starting repetition 2, so stopping after a repetition leaves a balanced pilot; record the actual number of repetitions in the run metadata.
+- Optional: `packages/benchmark/tools/hw-monitor.ps1 -Out <run-dir>\hw-log.csv` samples CPU frequency and GPU throttling every 30 s so the thermal-conditions field can be backed by data.
+
 ## 5. Build the JSONL file
 
 Create `qwen4-attempts.jsonl`, one JSON object per attempt. The `output` field must contain the exact response text, JSON-escaped as required by JSONL.
@@ -132,6 +153,20 @@ Rate each output separately from 1–5:
 - **Interaction quality:** controls are understandable, states are represented, labels/accessibility basics, and actions are communicated honestly.
 
 Use the same rubric and reviewer for all tracks. Record notes and do not combine these scores with schema validity or token metrics. LIUI specs can be previewed through LIUI Studio; HTML/React should be rendered in equivalent isolated preview shells. The current M6 evaluator accepts a separate human-ratings JSON file. Each entry requires `runId`, `taskId`, `track`, `visual` and `interaction`; both scores must be integers from 1 to 5. Optional `reviewer` and `notes` fields are supported. Ratings must match a recorded generation run. See `packages/benchmark/fixtures/example-human-ratings.json` for the exact structure.
+
+### Blinded review kit (optional)
+
+`packages/benchmark/tools/review-build.mjs` builds a blinded rating page from an evaluator report. HTML artifacts are shown as generated, React artifacts are bundled with their own React copy, and LIUI specs are rendered by the real Studio renderer. Every artifact is untrusted model output: it receives a Content-Security-Policy that blocks network access and is displayed in a sandboxed iframe without same-origin access. LIUI specs that fail validation cannot be rendered; they are listed as not renderable and excluded from rating. Blinding is only partial because the formats look different.
+
+```powershell
+pnpm benchmark:run -- --input <run-dir>\attempts.jsonl --out <run-dir>\report --metadata <run-dir>\run-metadata.json
+node packages/benchmark/tools/review-build.mjs --run-dir <run-dir> --rep 1
+node packages/benchmark/tools/review-serve.mjs <run-dir>\review      # open http://127.0.0.1:8791, rate at both viewports, Export ratings JSON
+node packages/benchmark/tools/review-apply-ratings.mjs <downloaded ratings-blind.json> <run-dir>\review <run-dir>\human-ratings.json
+pnpm benchmark:run -- --input <run-dir>\attempts.jsonl --out <run-dir>\report --metadata <run-dir>\run-metadata.json --ratings <run-dir>\human-ratings.json
+```
+
+Ratings are kept in the browser's local storage until exported, and `key.json` (the blind-to-run mapping) is not served while rating. `packages/benchmark/tools/failure-analysis.mjs --run-dir <run-dir>` classifies failures, audits whether each required check is derivable from the task prompt, and shows which failures repeat across repetitions.
 
 ## 8. Interpretation
 
