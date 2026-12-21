@@ -1,0 +1,11 @@
+[
+  {
+    "runId": "fixture-001",
+    "taskId": "performance-dashboard",
+    "track": "liui",
+    "reviewer": "example-reviewer",
+    "visual": 4,
+    "interaction": 4,
+    "notes": "Illustrative fixture only; replace with real blinded review scores."
+  }
+]
