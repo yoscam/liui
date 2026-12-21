@@ -46,7 +46,21 @@ Output one self-contained React component in a single JSX file. Use function com
 ```text
 Output exactly one valid LIUI UI specification JSON object, version 1.0, and nothing else.
 
-Use only the registered components: Stack, Grid, Card, Metric, Chart, Table, Button, Input, Select and Alert. Use only JSON values in props. Do not emit HTML, JSX, CSS, JavaScript, expressions, event handlers, imports, markdown or comments. Do not add undocumented component types or props. Use nested children for layout. For forms, use stateKey on Input/Select where appropriate. A Button may reference only an action declared in the top-level actions array; declaring an action does not implement it. Use realistic sample values and include all requested task content. Ensure unique IDs and valid component contracts.
+The top-level shape is: {"version":"1.0","id":"stable-kebab-case-id","title":"...","data":{},"actions":[],"root":[...]}. The data and actions fields are optional unless needed. Every node has {"type":"ComponentName","props":{...}} and may have a unique "id". Only Stack, Grid and Card accept nested "children". Do not put children on leaf components.
+
+Use only these registered components and props:
+- Stack: gap (number 0–128), align ("start"|"center"|"end"|"stretch"), direction ("vertical"|"horizontal"); accepts children.
+- Grid: columns (integer 1–6), gap (number 0–128); accepts children.
+- Card: title (string, max 160), description (string, max 500); accepts children.
+- Metric: label (required string), value (required string/number/boolean), unit (string), trend (string); leaf.
+- Chart: title (string), chartType ("bar"|"line"), data (required array of objects), xKey (required string), series (required array of 1–8 objects with dataKey and optional label); leaf.
+- Table: columns (required non-empty array of scalar values), rows (array of arrays of scalar values), pageSize (integer 1–100); leaf.
+- Button: label (string), variant ("primary"|"secondary"|"danger"), disabled (boolean); leaf. To declare a host action, add {"id":"action.id","label":"..."} to top-level actions and set the node's "action":{"id":"action.id"}. This declaration does not implement the action.
+- Input: label (string), value (scalar), placeholder (string), inputType ("text"|"number"), stateKey (string); leaf.
+- Select: label (string), value (scalar), options (required non-empty array of scalar values), stateKey (string); leaf.
+- Alert: title (string), message (required string), severity ("info"|"success"|"warning"|"error"); leaf.
+
+Use only JSON values in props. Do not emit HTML, JSX, CSS, JavaScript, expressions, event handlers, imports, markdown or comments. Do not add undocumented component types or props. Use stateKey on Input/Select when they represent editable values. Use realistic sample values and include all requested task content. Ensure unique node IDs and action IDs, valid prop types, and the exact top-level structure.
 ```
 
 The LIUI instruction intentionally provides the public component names and security constraints, not a hidden reference implementation. If the component catalog or specification is updated, create a new prompt version and record the exact commit used.
