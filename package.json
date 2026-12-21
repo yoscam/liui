@@ -7,7 +7,9 @@
     "test":"pnpm -r --if-present test",
     "dev:studio":"pnpm --filter @liui/studio dev",
     "dev:api":"pnpm --filter @liui/server dev",
-    "dev:mcp":"pnpm --filter @liui/server dev:mcp"
+    "dev:mcp":"pnpm --filter @liui/server dev:mcp",
+    "benchmark:check":"pnpm --filter @liui/benchmark check",
+    "benchmark:run":"pnpm --filter @liui/benchmark run"
   },
   "devDependencies":{"typescript":"^5.8.3","vitest":"^3.2.4"}
 }
