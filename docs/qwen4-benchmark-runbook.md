@@ -52,6 +52,7 @@ Create a separate working directory for raw outputs; do not commit personal run 
 
 ```powershell
 New-Item -ItemType Directory -Force .\benchmark-runs\qwen4-m6-v1\raw | Out-Null
+Copy-Item .\packages\benchmark\fixtures\qwen4-run-metadata.template.json .\benchmark-runs\qwen4-m6-v1\run-metadata.json
 ```
 
 Before generation, verify the six task IDs and prompt version names in `docs/benchmark-prompts.md`.
