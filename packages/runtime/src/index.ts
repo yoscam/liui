@@ -2,7 +2,7 @@ import type {ComponentType,UiNode,UiSpec,UiState} from "@liui/schema";
 import {validateUiSpec} from "@liui/schema";
 
 export type PropValueType="string"|"number"|"boolean"|"array"|"object"|"scalar";
-export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;enum?:readonly (string|number)[];itemType?:PropValueType;}
+export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;integer?:boolean;enum?:readonly (string|number)[];itemType?:PropValueType;items?:PropRule;}
 export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];propRules?:Readonly<Record<string,PropRule>>;acceptsChildren:boolean;}
 export class ComponentRegistry {
  private definitions=new Map<ComponentType,ComponentDefinition>();
@@ -23,10 +23,11 @@ function matchesRule(value:unknown,rule:PropRule):boolean {
  if(rule.enum&&!rule.enum.includes(value as string|number))return false;
  if((rule.type==="string"||rule.type==="array")&&rule.min!==undefined&&(value as string|unknown[]).length<rule.min)return false;
  if((rule.type==="string"||rule.type==="array")&&rule.max!==undefined&&(value as string|unknown[]).length>rule.max)return false;
+ if(rule.type==="number"&&rule.integer&&!Number.isInteger(value))return false;
  if(rule.type==="number"&&rule.min!==undefined&&(value as number)<rule.min)return false;
  if(rule.type==="number"&&rule.max!==undefined&&(value as number)>rule.max)return false;
  if(rule.type==="array"&&rule.itemType){
-  return (value as unknown[]).every(item=>matchesRule(item,{type:rule.itemType!}));
+  return (value as unknown[]).every(item=>matchesRule(item,rule.items??{type:rule.itemType!}));
  }
  return true;
 }
