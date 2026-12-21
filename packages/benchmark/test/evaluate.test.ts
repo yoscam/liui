@@ -9,7 +9,7 @@ describe("M6 benchmark evaluator",()=>{
  it("rejects malformed JSON, invalid runtime specs and missing required content",()=>{
   expect(evaluateAttempt({...base,output:"{"},task).valid).toBe(false);
   expect(evaluateAttempt({...base,output:JSON.stringify({version:"1.0",id:"bad",root:[{type:"Nope",props:{}}]})},task).valid).toBe(false);
-  expect(evaluateAttempt({...base,output:base.output.replaceAll("Requests","QPS")},task).valid).toBe(false);
+  expect(evaluateAttempt({...base,output:base.output.replace(/requests/gi,"QPS")},task).valid).toBe(false);
  });
  it("checks structural HTML and React without claiming visual equivalence",()=>{
   expect(evaluateAttempt({...base,track:"html",output:task.referenceOutputs.html},task).valid).toBe(true);
