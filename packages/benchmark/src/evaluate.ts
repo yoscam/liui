@@ -1,0 +1,126 @@
+import {readFileSync, readdirSync, mkdirSync, writeFileSync} from "node:fs";
+import {join, resolve} from "node:path";
+import {createDefaultRegistry} from "@liui/components";
+import {validateForRuntime} from "@liui/runtime";
+import type {BenchmarkAttempt, BenchmarkTask, BenchmarkTrack, EvaluatedAttempt, BenchmarkSummary} from "./types.js";
+
+const registry = createDefaultRegistry();
+const tracks: BenchmarkTrack[] = ["html","react","liui"];
+const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const mean = (values: number[]): number | null => values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+const rate = (values: boolean[]): number | null => values.length ? values.filter(Boolean).length/values.length : null;
+
+export function loadTasks(tasksDir = resolve("packages/benchmark/tasks")): BenchmarkTask[] {
+  const tasks = readdirSync(tasksDir).filter(name=>name.endsWith(".json")).sort().map(name=>JSON.parse(readFileSync(join(tasksDir,name),"utf8")) as BenchmarkTask);
+  const ids = new Set<string>();
+  for (const task of tasks) {
+    if (!task.id || ids.has(task.id)) throw new Error("Task IDs must be present and unique: "+task.id);
+    ids.add(task.id);
+    if (!task.prompt || !task.expectedBehaviors?.length) throw new Error("Task is missing prompt or expected behaviors: "+task.id);
+    for (const track of tracks) if (!task.referenceOutputs?.[track]) throw new Error("Missing "+track+" reference output for "+task.id);
+    for (const track of ["html","react"] as const) {
+      const output = task.referenceOutputs[track].toLowerCase();
+      const checks = task.checks[track];
+      if (!checks.length || checks.some(check=>!output.includes(check.toLowerCase()))) throw new Error("Reference "+track+" output fails its checks: "+task.id);
+    }
+    const reference = validateForRuntime(task.referenceOutputs.liui,registry);
+    if (!reference.success) throw new Error("Reference LIUI spec is invalid for "+task.id+": "+reference.errors.join("; "));
+    const used = new Set<string>();
+    const visit = (nodes: Array<{type:string;children?:Array<{type:string;children?:unknown[]}>}>) => nodes.forEach(node=>{used.add(node.type);if(node.children)visit(node.children as Array<{type:string;children?:Array<{type:string;children?:unknown[]}>}>);});
+    visit((reference.spec as {root:Array<{type:string;children?:Array<{type:string;children?:unknown[]}>}>}).root);
+    for (const component of task.checks.liuiComponents) if (!used.has(component)) throw new Error("Reference LIUI output does not use "+component+" in "+task.id);
+  }
+  return tasks;
+}
+
+export function parseInputJsonl(content: string): BenchmarkAttempt[] {
+  return content.split(/\r?\n/).map((line,index)=>({line,index})).filter(item=>item.line.trim()).map(({line,index})=>{
+    let value: unknown;
+    try { value=JSON.parse(line); } catch { throw new Error("Invalid JSON on input line "+(index+1)); }
+    if (!isRecord(value)) throw new Error("Input line "+(index+1)+" must be an object");
+    const item=value as unknown as BenchmarkAttempt;
+    if (!item.taskId || !tracks.includes(item.track) || !item.model || !item.provider || !item.promptVersion) throw new Error("Input line "+(index+1)+" is missing taskId, track, model, provider or promptVersion");
+    if (!Number.isInteger(item.attempt) || item.attempt<1) throw new Error("Attempt must be a positive integer on line "+(index+1));
+    if (typeof item.output!=="string" || !item.output.trim()) throw new Error("Output must be a non-empty string on line "+(index+1));
+    if (!Number.isFinite(item.durationMs) || item.durationMs<0) throw new Error("durationMs must be a non-negative number on line "+(index+1));
+    return item;
+  });
+}
+
+export function evaluateAttempt(attempt: BenchmarkAttempt, task: BenchmarkTask): EvaluatedAttempt {
+  const errors: string[]=[];
+  let coveredFeatures: string[]=[];
+  let missingFeatures: string[]=[];
+  if (attempt.track==="liui") {
+    let parsed: unknown;
+    try { parsed=JSON.parse(attempt.output); } catch { errors.push("Output is not valid JSON"); }
+    if (parsed!==undefined) {
+      const result=validateForRuntime(parsed,registry);
+      if (!result.success) errors.push(...result.errors);
+      else {
+        const types=new Set<string>();
+        const visit=(nodes:Array<{type:string;children?:Array<{type:string;children?:unknown[]}>}>)=>nodes.forEach(node=>{types.add(node.type);if(node.children)visit(node.children as Array<{type:string;children?:unknown[]}>);});
+        visit(result.spec.root as Array<{type:string;children?:Array<{type:string;children?:unknown[]}>}>);
+        coveredFeatures=task.checks.liuiComponents.filter(component=>types.has(component));
+        missingFeatures=task.checks.liuiComponents.filter(component=>!types.has(component));
+      }
+    }
+  } else {
+    const output=attempt.output.toLowerCase();
+    const checks=task.checks[attempt.track];
+    coveredFeatures=checks.filter(check=>output.includes(check.toLowerCase()));
+    missingFeatures=checks.filter(check=>!output.includes(check.toLowerCase()));
+    if (attempt.track==="html" && !/<[a-z][\s\S]*>/i.test(attempt.output)) errors.push("Output does not contain recognizable HTML markup");
+    if (attempt.track==="react" && !/(function\s+[A-Z]|const\s+[A-Z][\w]*\s*=|export\s+default)/.test(attempt.output)) errors.push("Output does not contain a recognizable React component declaration");
+    if (missingFeatures.length) errors.push("Missing required features: "+missingFeatures.join(", "));
+  }
+  const total=attempt.track==="liui"?task.checks.liuiComponents.length:task.checks[attempt.track].length;
+  const valid=errors.length===0 && missingFeatures.length===0;
+  return {...attempt,valid,errors,featureCoverage:total?coveredFeatures.length/total:0,coveredFeatures,missingFeatures};
+}
+
+function aggregate(attempts: EvaluatedAttempt[]) {
+  const groups=new Map<string,EvaluatedAttempt[]>();
+  for(const attempt of attempts){const key=attempt.taskId+"|"+attempt.track+"|"+attempt.model+"|"+attempt.provider+"|"+attempt.promptVersion;groups.set(key,[...(groups.get(key)??[]),attempt]);}
+  const runs=[...groups.values()].map(items=>items.sort((a,b)=>a.attempt-b.attempt));
+  const first=runs.map(items=>items[0]!.valid);
+  const eventual=runs.map(items=>items.some(item=>item.valid));
+  const attemptsToValid=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[index+1];});
+  const times=runs.flatMap(items=>{const index=items.findIndex(item=>item.valid);return index<0?[]:[items.slice(0,index+1).reduce((sum,item)=>sum+item.durationMs,0)];});
+  const inputTokens=attempts.every(item=>item.usage?.inputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.inputTokens??0),0):null;
+  const outputTokens=attempts.every(item=>item.usage?.outputTokens!==undefined)?attempts.reduce((sum,item)=>sum+(item.usage?.outputTokens??0),0):null;
+  return {taskRuns:runs.length,firstPassValidRate:rate(first),eventualValidRate:rate(eventual),meanAttemptsToValid:mean(attemptsToValid),meanTimeToValidMs:mean(times),inputTokens,outputTokens};
+}
+
+export function createSummary(attempts: EvaluatedAttempt[], runMetadata: Record<string,unknown> = {}, humanRatings?: BenchmarkSummary["humanRatings"]): BenchmarkSummary {
+  const byTrack:BenchmarkSummary["byTrack"]={};
+  for(const track of tracks)byTrack[track]=aggregate(attempts.filter(item=>item.track===track));
+  const overall=aggregate(attempts);
+  return {schemaVersion:"1.0",generatedAt:new Date().toISOString(),runMetadata,totals:{attempts:attempts.length,...overall},byTrack,attempts,...(humanRatings?{humanRatings}:{})};
+}
+
+export function renderMarkdown(summary: BenchmarkSummary): string {
+  const pct=(value:number|null)=>value===null?"n/a":(value*100).toFixed(1)+"%";
+  const ms=(value:number|null)=>value===null?"n/a":value.toFixed(0)+" ms";
+  const lines=["# LIUI benchmark report","","Generated: "+summary.generatedAt,"","## Run metadata","","```json",JSON.stringify(summary.runMetadata,null,2),"```","","## Results by track","","| Track | Task runs | First-pass valid | Eventual valid | Mean attempts to valid | Mean time to valid | Input tokens | Output tokens |","|---|---:|---:|---:|---:|---:|---:|---:|"];
+  for(const [track,result] of Object.entries(summary.byTrack))lines.push(`| ${track} | ${result.taskRuns} | ${pct(result.firstPassValidRate)} | ${pct(result.eventualValidRate)} | ${result.meanAttemptsToValid?.toFixed(2)??"n/a"} | ${ms(result.meanTimeToValidMs)} | ${result.inputTokens??"n/a"} | ${result.outputTokens??"n/a"} |`);
+  lines.push("","## Attempt details","","| Task | Track | Model | Attempt | Valid | Feature coverage | Duration | Errors |","|---|---|---|---:|---|---:|---:|---|");
+  for(const item of summary.attempts)lines.push(`| ${item.taskId} | ${item.track} | ${item.model} | ${item.attempt} | ${item.valid?"yes":"no"} | ${(item.featureCoverage*100).toFixed(0)}% | ${item.durationMs} ms | ${item.errors.join("; ").replace(/\|/g,"/")||"—"} |`);
+  lines.push("","## Interpretation notes","","- HTML and React checks are deterministic structural/feature checks, not browser rendering or semantic-equivalence proofs.","- LIUI validity means schema and runtime component-contract validation passed; it does not measure visual quality.","- Token totals are reported only when every attempt in the group supplies provider-reported usage metadata.","- Human visual and interaction ratings, when present, are reported separately and are not folded into automated validity.");
+  return lines.join("\n")+"\n";
+}
+
+export function writeReport(summary: BenchmarkSummary, outputDir: string): void {
+  mkdirSync(outputDir,{recursive:true});
+  writeFileSync(join(outputDir,"results.json"),JSON.stringify(summary,null,2)+"\n","utf8");
+  writeFileSync(join(outputDir,"report.md"),renderMarkdown(summary),"utf8");
+}
+
+export function evaluateRecords(records: BenchmarkAttempt[], tasks: BenchmarkTask[]): EvaluatedAttempt[] {
+  const taskMap=new Map(tasks.map(task=>[task.id,task]));
+  return records.map(record=>{
+    const task=taskMap.get(record.taskId);
+    if(!task)throw new Error("Unknown benchmark task: "+record.taskId);
+    return evaluateAttempt(record,task);
+  });
+}
