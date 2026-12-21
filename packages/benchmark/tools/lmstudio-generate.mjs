@@ -162,6 +162,20 @@ if (flag("--dry-run")) {
   const p = selected[0]; if (p) console.log("\n--- first assembled prompt (" + p.id + ") ---\n" + assemble(p.track, p.task));
   process.exit(0);
 }
+// Single-instance guard: LM Studio serves one prediction at a time, so two generators queue behind each other
+// and corrupt timings (and duplicate work). Refuse to start if another live generator owns this run dir.
+const lockFile = join(outDir, ".generate.lock");
+if (existsSync(lockFile)) {
+  let owner = null; try { owner = JSON.parse(readFileSync(lockFile, "utf8")); } catch { /* unreadable lock: treat as stale */ }
+  if (owner?.pid) {
+    let alive = true;
+    try { process.kill(owner.pid, 0); } catch (e) { alive = e.code === "EPERM"; }
+    if (alive) fail(`Another generator (pid ${owner.pid}, started ${owner.started}) is already running for ${outDir}.\nDo not run two at once. If that process is gone, delete ${lockFile} and retry.`);
+  }
+}
+mkdirSync(outDir, {recursive: true});
+writeFileSync(lockFile, JSON.stringify({pid: process.pid, started: new Date().toISOString()}));
+process.on("exit", () => rmSync(lockFile, {force: true}));
 if (!token) fail("Set LM_API_TOKEN (LM Studio > Developer > Server Settings > Manage Tokens).");
 
 mkdirSync(rawDir, {recursive: true});

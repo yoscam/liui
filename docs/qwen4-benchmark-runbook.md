@@ -93,6 +93,7 @@ node packages/benchmark/tools/run-status.mjs --run-dir .\benchmark-runs\qwen4-m6
 
 Rules for scripted runs:
 
+- Run exactly one generator per run directory. LM Studio serves one prediction at a time (`parallel` 1), so a second copy queues behind the first, inflates every duration with waiting time and duplicates work because both copies pick the same next item. The script refuses to start while another live generator owns the run directory (`.generate.lock`); it removes the lock on exit. If a run was ever affected, quarantine the affected `raw/` records and regenerate them rather than reporting their timings.
 - Fill `run-metadata.json` first. `sampling.temperature`, `topP` and `topK` must be numbers; the script sends them explicitly with every request, together with `reasoning_effort` when `reasoning.reasoningEffort` is set. Do not change LM Studio settings during the run.
 - Record `sessionContext.client` as a scripted run. Do not mix scripted and manual attempts in the same baseline group; the two methods are not directly comparable.
 - Timing is client-side wall clock from request send to the end of the stream with the model already loaded. `usage.outputTokens` is the provider's `completion_tokens` and can include reasoning tokens; the reasoning text itself is stored in `raw/*.json`, not in the evaluated output.
