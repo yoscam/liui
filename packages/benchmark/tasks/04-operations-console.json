@@ -30,6 +30,15 @@
       "Select",
       "Button",
       "Alert"
+    ],
+    "liuiText": [
+      "Selected release",
+      "v2.8.1",
+      "Deployment status",
+      "Recent events",
+      "Target environment",
+      "Initiate rollout",
+      "Rollback may affect active traffic"
     ]
   },
   "referenceOutputs": {
