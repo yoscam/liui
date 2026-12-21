@@ -13,6 +13,7 @@ An agent describes an interface using a constrained, versioned JSON specificatio
 - Loopback-only HTTP API for validation, persistent submission, listing, retrieval and component discovery.
 - Official Model Context Protocol (MCP) stdio server for Cline and other compatible agents.
 - Typed TypeScript client and API/MCP end-to-end tests.
+- Initial M6 benchmark corpus and deterministic evaluator for HTML, React and LIUI outputs.
 
 ## UI examples
 
@@ -55,9 +56,9 @@ The MCP server uses stdio and connects to the local HTTP API. Set `LIUI_API_URL`
 |---|---|
 | `liui_list_components` | Discover supported components and props |
 | `liui_validate_spec` | Validate without storing |
-| `liui_submit_spec` | Validate and persist a spec |
+| `liui_submit_spec` | Validate and persist |
 | `liui_list_specs` | List specs available in Studio |
-| `liui_get_spec` | Retrieve a stored spec by ID |
+| `liui_get_spec` | Retrieve a stored spec |
 
 ## HTTP API
 
@@ -71,6 +72,10 @@ The MCP server uses stdio and connects to the local HTTP API. Set `LIUI_API_URL`
 | GET | `/v1/specs/:id` | Retrieve a stored spec |
 
 Validation failures return HTTP 422 with structured errors. Duplicate IDs return 409. Requests are limited to 256 KB; the store holds up to 2,000 specs.
+
+## Benchmarking
+
+The initial four-task corpus compares direct HTML, React and LIUI JSON generation. Run `pnpm benchmark:check` to validate task/reference assets, or see [docs/benchmarking.md](docs/benchmarking.md) for JSONL input, local model runs and report generation. The harness does not invoke an LLM; Qwen4/LM Studio runs are performed locally and then evaluated.
 
 ## Security model
 
@@ -90,17 +95,18 @@ Do not expose the API on a LAN or public interface. Remote deployment requires a
 pnpm install
 pnpm typecheck
 pnpm test
+pnpm benchmark:check
 pnpm build
 ```
 
-The test suite includes persistence across restart and an MCP-client-to-Studio-read-path end-to-end test.
+See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md), [docs/benchmarking.md](docs/benchmarking.md), and the [product and engineering roadmap](docs/roadmap.md).
 
-See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md), and the [product and engineering roadmap](docs/roadmap.md).
+LIUI does not host or invoke an LLM. The coding agent communicates with its configured model provider and uses LIUI as a separate UI-specification service.
 
 ## Roadmap
 
 - **Completed — M0–M5:** foundation, renderer, agent integration, persistence workflow and hardening.
-- **Planned — M6:** evaluation and benchmarking of HTML, React and LIUI generation.
+- **In progress — M6:** evaluation corpus and benchmark harness.
 - **Planned — M7:** prompt engineering and model guidance.
 - **Planned — M8:** component system v2.
 - **Planned — M9:** visual quality, real renderer screenshots and regression testing.
