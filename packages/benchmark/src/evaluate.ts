@@ -24,7 +24,7 @@ export function loadTasks(tasksDir=fileURLToPath(new URL("../tasks/",import.meta
   const reference=validateForRuntime(task.referenceOutputs.liui,registry);
   if(!reference.success)throw new Error("Reference LIUI spec is invalid for "+task.id+": "+reference.errors.join("; "));
   const used=taskTypes(reference.spec.root);
-  for(const component of task.checks.liuiComponents)if(!used.has(component))throw new Error("Reference LIUI output does not use "+component+" in "+task.id);
+  for(const component of task.checks.liuiComponents)if(!used.has(component))throw new Error("Reference LIUI output does not use "+component+" in "+task.id);\n  const referenceText=JSON.stringify(reference.spec).toLowerCase();\n  for(const phrase of task.checks.liuiText)if(!referenceText.includes(phrase.toLowerCase()))throw new Error("Reference LIUI output is missing required text "+phrase+" in "+task.id);
  }
  return tasks;
 }
@@ -46,7 +46,7 @@ export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):Eva
  const errors:string[]=[];let coveredFeatures:string[]=[];let missingFeatures:string[]=[];
  if(attempt.track==="liui"){
   let parsed:unknown;try{parsed=JSON.parse(attempt.output);}catch{errors.push("Output is not valid JSON");}
-  if(parsed!==undefined){const result=validateForRuntime(parsed,registry);if(!result.success)errors.push(...result.errors);else{const types=taskTypes(result.spec.root);coveredFeatures=task.checks.liuiComponents.filter(component=>types.has(component));missingFeatures=task.checks.liuiComponents.filter(component=>!types.has(component));}}
+  if(parsed!==undefined){const result=validateForRuntime(parsed,registry);if(!result.success)errors.push(...result.errors);else{const types=taskTypes(result.spec.root);const text=JSON.stringify(result.spec).toLowerCase();coveredFeatures=[...task.checks.liuiComponents.filter(component=>types.has(component)),...task.checks.liuiText.filter(phrase=>text.includes(phrase.toLowerCase()))];missingFeatures=[...task.checks.liuiComponents.filter(component=>!types.has(component)),...task.checks.liuiText.filter(phrase=>!text.includes(phrase.toLowerCase()))];}}
  }else{
   const output=attempt.output.toLowerCase();const checks=task.checks[attempt.track];
   coveredFeatures=checks.filter(check=>output.includes(check.toLowerCase()));missingFeatures=checks.filter(check=>!output.includes(check.toLowerCase()));
@@ -54,7 +54,7 @@ export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):Eva
   if(attempt.track==="react"&&!/(function\s+[A-Z]|const\s+[A-Z][\w]*\s*=|export\s+default)/.test(attempt.output))errors.push("Output does not contain a recognizable React component declaration");
   if(missingFeatures.length)errors.push("Missing required features: "+missingFeatures.join(", "));
  }
- const total=attempt.track==="liui"?task.checks.liuiComponents.length:task.checks[attempt.track].length;
+ const total=attempt.track==="liui"?task.checks.liuiComponents.length+task.checks.liuiText.length:task.checks[attempt.track].length;
  const valid=errors.length===0&&missingFeatures.length===0;
  return {...attempt,valid,errors,featureCoverage:total?coveredFeatures.length/total:0,coveredFeatures,missingFeatures};
 }
