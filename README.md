@@ -101,8 +101,6 @@ pnpm build
 
 See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md), [docs/benchmarking.md](docs/benchmarking.md), and the [product and engineering roadmap](docs/roadmap.md).
 
-LIUI does not host or invoke an LLM. The coding agent communicates with its configured model provider and uses LIUI as a separate UI-specification service.
-
 ## Roadmap
 
 - **Completed — M0–M5:** foundation, renderer, agent integration, persistence workflow and hardening.
