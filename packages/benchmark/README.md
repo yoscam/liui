@@ -39,4 +39,4 @@ HTML/React checks are lightweight structural/feature checks. They do not prove s
 
 ## Reproducibility
 
-Retain exact model and quantization, provider/runtime version, prompt version, decoding parameters, context length, hardware, task-set revision, and whether duration/token counts include retries. Record local Qwen4/LM Studio settings in each record or run metadata. Compare like-for-like tasks and report sample sizes; do not generalize from this initial four-task corpus.
+Retain exact model and quantization, provider/runtime version, prompt version, decoding parameters, context length, hardware, task-set revision, and whether duration/token counts include retries. Record local Qwen4/LM Studio settings in each record or run metadata. Compare like-for-like tasks and report sample sizes; do not generalize from this initial six-task corpus. See [the frozen prompt pack](../../docs/benchmark-prompts.md) and [Qwen4 runbook](../../docs/qwen4-benchmark-runbook.md) for the baseline experiment.
