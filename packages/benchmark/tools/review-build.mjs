@@ -155,6 +155,10 @@ textarea,input[type=text]{width:100%;box-sizing:border-box;border:1px solid #d1d
 <b>Interaction quality</b> <small>understandable controls, states, labels/accessibility basics, honest actions</small><div class="scale" id="si"></div>
 <b>Notes</b><textarea id="notes" rows="4"></textarea><p><b>Reviewer</b><input type="text" id="rev" placeholder="your name/initials"></p>
 <p>Rate at <b>both</b> viewports before scoring. Same rubric for all items.</p>
+<details><summary><b>Rubric anchors (same for all items)</b></summary>
+<p><b>Visual quality</b><br>1 broken: unreadable, overlapping or clipped content<br>2 poor: weak hierarchy or clear layout problems at one viewport<br>3 acceptable: readable but generic; some spacing, density or hierarchy issues<br>4 good: clear hierarchy, consistent spacing, works at both viewports, minor flaws<br>5 excellent: polished, scannable, no notable issues at either viewport</p>
+<p><b>Interaction quality</b><br>1 requested controls missing or misleading (e.g. implies saved or executed actions)<br>2 controls present but unclear, or requested states/warnings missing<br>3 usable: labelled controls, requested states mostly present<br>4 clear labels, requested warnings and states shown, actions presented honestly<br>5 all requested states clear; accessibility basics visible (labels, contrast, sensible control order)</p>
+<p>Rate the task as asked: do not reward extra features or penalise a different but reasonable design. Mobile breakage lowers the visual score. Do not guess how it was made.</p></details>
 <p><button class="primary" id="exp">Export ratings JSON</button> <button id="next">Next unrated →</button></p><small id="msg"></small></div>
 <script>
 const ITEMS=${data};const KEY="liui-m6-ratings-v1";const store=JSON.parse(localStorage.getItem(KEY)||"{}");let cur=0,vp="m";
