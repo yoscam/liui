@@ -2,7 +2,6 @@ import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createSummary,evaluateRecords,loadTasks,parseHumanRatings,parseInputJsonl,writeReport} from "./evaluate.js";
-import type {HumanRating} from "./types.js";
 const repoRoot=resolve(fileURLToPath(new URL("../../../",import.meta.url)));
 const [command,...args]=process.argv.slice(2);
 const option=(name:string)=>{const index=args.indexOf(name);return index>=0?args[index+1]:undefined;};
