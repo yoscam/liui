@@ -29,11 +29,19 @@
       "Select",
       "Button",
       "Alert"
+    ],
+    "liuiText": [
+      "Notification preferences",
+      "Notifications email",
+      "Timezone",
+      "Digest frequency",
+      "Save settings",
+      "Changes take effect immediately."
     ]
   },
   "referenceOutputs": {
     "html": "<main><h1>Notification settings</h1><form><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button></form><p>Changes take effect immediately.</p></main>",
-    "react": "export default function NotificationSettings(){return <main><h1>Notification settings</h1><Card title=\"Preferences\"><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button><p>Changes take effect immediately.</p></Card></main>;",
+    "react": "export default function NotificationSettings(){return <main><h1>Notification settings</h1><Card title=\"Preferences\"><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button><p>Changes take effect immediately.</p></Card></main>;}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-user-settings",
