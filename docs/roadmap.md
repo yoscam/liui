@@ -21,6 +21,8 @@ LIUI is a model-independent declarative UI layer for AI agents and interactive a
 
 ### M6 — Evaluation and benchmarking
 
+**Status:** In progress. The initial task corpus and deterministic evaluator are implemented; local model runs and broader quality calibration remain.
+
 **Goal:** Establish reproducible evidence for LIUI's central proposition: constrained declarative UI generation can be more efficient and reliable than generating conventional UI code directly.
 
 Scope:
