@@ -1,5 +1,5 @@
 import {createServer, type IncomingMessage, type Server, type ServerResponse} from "node:http";
-import {existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from "node:fs";
+import {existsSync,mkdirSync,readFileSync,renameSync,statSync,writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {URL} from "node:url";
 import {createDefaultRegistry} from "@liui/components";
@@ -8,8 +8,10 @@ import type {UiSpec} from "@liui/schema";
 
 const MAX_BODY_BYTES = 256_000;
 const MAX_STORED_SPECS = 2_000;
+const MAX_STORE_BYTES = 64 * 1024 * 1024;
 const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/;
-export interface LiuiServerOptions {host?: string; port?: number; maxBodyBytes?: number; dataDir?: string; persistence?: boolean;}
+const DEFAULT_ALLOWED_ORIGINS = ["http://localhost:5173","http://127.0.0.1:5173"];
+export interface LiuiServerOptions {host?: string; port?: number; maxBodyBytes?: number; dataDir?: string; persistence?: boolean; allowedOrigins?: readonly string[];}
 export interface StoredSpec {spec: UiSpec; createdAt: string;}
 export interface SpecSummary {id:string;title?:string;createdAt:string;}
 export interface LiuiServerHandle {server: Server; host: string; port: number; close: () => Promise<void>;}
@@ -38,16 +40,19 @@ export function createLiuiServer(options: LiuiServerOptions = {}): LiuiServerHan
   const persistence = options.persistence ?? true;
   const dataDir = resolve(options.dataDir ?? ".liui");
   const storeFile = join(dataDir,"specs.json");
+  const allowedOrigins = new Set(options.allowedOrigins ?? DEFAULT_ALLOWED_ORIGINS);
   const registry = createDefaultRegistry();
   const specs = new Map<string, StoredSpec>();
 
   if (persistence) {
     mkdirSync(dataDir,{recursive:true});
     if (existsSync(storeFile)) {
+      if (statSync(storeFile).size > MAX_STORE_BYTES) throw new Error("LIUI persistence file exceeds the 64 MB store limit");
       const saved:unknown = JSON.parse(readFileSync(storeFile,"utf8"));
       if (!Array.isArray(saved)) throw new Error("LIUI persistence file must contain an array");
+      if (saved.length > MAX_STORED_SPECS) throw new Error("LIUI persistence file exceeds the 2,000 spec limit");
       for (const entry of saved) {
-        if (!entry || typeof entry !== "object" || !("createdAt" in entry) || typeof entry.createdAt !== "string" || !("spec" in entry)) throw new Error("Invalid entry in LIUI persistence file");
+        if (!entry || typeof entry !== "object" || !("createdAt" in entry) || typeof entry.createdAt !== "string" || !Number.isFinite(Date.parse(entry.createdAt)) || !("spec" in entry)) throw new Error("Invalid entry in LIUI persistence file");
         const result = validateForRuntime(entry.spec,registry);
         if (!result.success || specs.has(result.spec.id)) throw new Error("Invalid or duplicate UI spec in LIUI persistence file");
         specs.set(result.spec.id,{spec:result.spec,createdAt:entry.createdAt});
@@ -56,8 +61,10 @@ export function createLiuiServer(options: LiuiServerOptions = {}): LiuiServerHan
   }
   const persist = () => {
     if (!persistence) return;
+    const serialized = JSON.stringify([...specs.values()]);
+    if (Buffer.byteLength(serialized,"utf8") > MAX_STORE_BYTES) throw new Error("LIUI persistence file would exceed the 64 MB store limit");
     const temporary = storeFile + ".tmp";
-    writeFileSync(temporary,JSON.stringify([...specs.values()]),"utf8");
+    writeFileSync(temporary,serialized,"utf8");
     renameSync(temporary,storeFile);
   };
 
@@ -65,13 +72,21 @@ export function createLiuiServer(options: LiuiServerOptions = {}): LiuiServerHan
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     if (req.method === "GET" && url.pathname === "/health") { send(res,200,{ok:true,service:"liui",version:"1.0",persistence}); return; }
     if (req.method === "GET" && url.pathname === "/v1/components") {
-      send(res,200,{components:registry.list().map(({type,description,allowedProps,acceptsChildren})=>({type,description,allowedProps,acceptsChildren}))}); return;
+      send(res,200,{components:registry.list().map(({type,description,allowedProps,propRules,acceptsChildren})=>({type,description,allowedProps,propRules,acceptsChildren}))}); return;
     }
     if (req.method === "GET" && url.pathname === "/v1/specs") {
       const items:SpecSummary[]=[...specs.values()].map(({spec,createdAt})=>({id:spec.id,...(spec.title?{title:spec.title}:{}),createdAt})).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
       send(res,200,{specs:items}); return;
     }
     if (req.method === "POST" && (url.pathname === "/v1/specs/validate" || url.pathname === "/v1/specs")) {
+      const origin = req.headers.origin;
+      if (req.headers["sec-fetch-site"] === "cross-site" || (origin !== undefined && !allowedOrigins.has(origin))) {
+        send(res,403,{error:"origin_not_allowed",message:"Browser requests must originate from an allowed local Studio origin"}); return;
+      }
+      const contentType = req.headers["content-type"]?.split(";")[0]?.trim().toLowerCase();
+      if (contentType !== "application/json") {
+        send(res,415,{error:"unsupported_media_type",message:"Content-Type must be application/json"}); return;
+      }
       try {
         const input = await readJson(req,maxBodyBytes);
         const result = validateForRuntime(input,registry);

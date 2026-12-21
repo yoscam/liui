@@ -30,7 +30,7 @@ pnpm dev:studio
 
 Studio polls the API every 1.5 seconds. Agent submissions appear in the Agent submissions selector; choose one and click Preview.
 
-The API defaults to `127.0.0.1:4317`. Configure `LIUI_PORT` to change the port. `LIUI_HOST` accepts loopback addresses only. Persistent data is written to `.liui/specs.json`; override the directory with `LIUI_DATA_DIR`. The directory is ignored by Git. The store uses an atomic temporary-file replacement and is intended for a single local API process.
+The API defaults to `127.0.0.1:4317`. Configure `LIUI_PORT` to change the port. `LIUI_HOST` accepts loopback addresses only. Browser POST requests are accepted from the local Vite Studio origins (`http://localhost:5173` and `http://127.0.0.1:5173`) by default. Set `LIUI_ALLOWED_ORIGINS` to a comma-separated list of exact origins when using a different local Studio origin; do not add untrusted origins. Non-browser MCP/CLI clients can omit the `Origin` header. Persistent data is written to `.liui/specs.json`; override the directory with `LIUI_DATA_DIR`. The directory is ignored by Git. The store uses an atomic temporary-file replacement and is intended for a single local API process.
 
 ## MCP / Cline
 
@@ -55,7 +55,7 @@ Recommended agent sequence: list components, draft the JSON, validate, submit, t
 - `POST /v1/specs`
 - `GET /v1/specs/:id`
 
-The API validates against both the versioned schema and runtime component registry. A valid spec can be submitted once per ID; duplicate IDs return 409. Invalid specs return 422. Request bodies are limited to 256 KB and the store holds up to 2,000 specs.
+The API validates against both the versioned schema and runtime component registry, including component-specific property types and constraints. Schema parsing is pre-bounded for serialized size, nesting depth and value count. A valid spec can be submitted once per ID; duplicate IDs return 409. Invalid specs return 422. Request bodies are limited to 256 KB and the store holds up to 2,000 specs.
 
 ## Tests
 

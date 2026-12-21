@@ -13,7 +13,37 @@ export type UiSpec=z.infer<typeof UiSpecSchema>;
 export type UiAction=z.infer<typeof ActionSchema>;
 export type UiState=Record<string,unknown>;
 export type ValidationResult={success:true;data:UiSpec}|{success:false;errors:Array<{path:string;message:string}>};
+
+const MAX_SCHEMA_BYTES=256_000;
+const MAX_SCHEMA_DEPTH=64;
+const MAX_SCHEMA_VALUES=12_000;
+
+/** Bound input size and object depth before invoking recursive Zod schemas. */
+function preflight(input:unknown):string|undefined {
+ let serialized:string|undefined;
+ try { serialized=JSON.stringify(input); }
+ catch { return "Specification must be JSON-serializable"; }
+ if(typeof serialized!=="string")return "Specification must be a JSON value";
+ if(new TextEncoder().encode(serialized).byteLength>MAX_SCHEMA_BYTES)return "Specification exceeds maximum serialized size";
+ const pending:Array<{value:unknown;depth:number}>=[{value:input,depth:0}];
+ const seen=new WeakSet<object>();
+ let values=0;
+ while(pending.length){
+  const current=pending.pop()!;
+  values++;
+  if(values>MAX_SCHEMA_VALUES)return "Specification contains too many values";
+  if(!current.value||typeof current.value!=="object")continue;
+  if(current.depth>MAX_SCHEMA_DEPTH)return "Specification exceeds maximum structural nesting depth";
+  if(seen.has(current.value))continue;
+  seen.add(current.value);
+  for(const value of Object.values(current.value as Record<string,unknown>))pending.push({value,depth:current.depth+1});
+ }
+ return undefined;
+}
+
 export function validateUiSpec(input:unknown):ValidationResult {
+ const preflightError=preflight(input);
+ if(preflightError)return {success:false,errors:[{path:"$",message:preflightError}]};
  const parsed=UiSpecSchema.safeParse(input);
  if(parsed.success){
   const errors:Array<{path:string;message:string}>=[];

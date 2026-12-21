@@ -1,5 +1,5 @@
 import {afterEach,describe,expect,it} from "vitest";
-import {mkdtempSync,rmSync} from "node:fs";
+import {mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createLiuiServer} from "../src/index.js";
@@ -40,7 +40,26 @@ describe("LIUI HTTP API",()=>{
  it("enforces request body size and loopback-only binding",async()=>{
   dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));app=createLiuiServer({dataDir,maxBodyBytes:20});
   await new Promise<void>(resolve=>app!.server.listen(0,"127.0.0.1",resolve));const address=app.server.address();if(!address||typeof address==="string")throw new Error("No TCP address");baseUrl=`http://127.0.0.1:${address.port}`;
-  const response=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",body:JSON.stringify(spec)});expect(response.status).toBe(413);expect(()=>createLiuiServer({host:"0.0.0.0",persistence:false})).toThrow(/loopback/);
+  const response=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(spec)});expect(response.status).toBe(413);expect(()=>createLiuiServer({host:"0.0.0.0",persistence:false})).toThrow(/loopback/);
+ });
+ it("rejects cross-origin browser requests and non-JSON submissions",async()=>{
+  dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));await start();
+  const post=(headers:Record<string,string>)=>fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers,body:JSON.stringify(spec)});
+  expect((await post({})).status).toBe(415);
+  expect((await post({"content-type":"application/json",origin:"https://attacker.example"})).status).toBe(403);
+  expect((await post({"content-type":"application/json",origin:"http://localhost:5173","sec-fetch-site":"cross-site"})).status).toBe(403);
+  expect((await post({"content-type":"application/json",origin:"http://localhost:5173","sec-fetch-site":"same-site"})).status).toBe(200);
+  const invalid={...spec,root:[{type:"Metric",props:{label:42,value:12}}]};
+  const propResponse=await fetch(baseUrl+"/v1/specs/validate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(invalid)});
+  expect(propResponse.status).toBe(422);
+ });
+ it("rejects oversized persistence stores and invalid timestamps at startup",()=>{
+  dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));
+  const tooMany=Array.from({length:2001},(_,i)=>({createdAt:new Date().toISOString(),spec:{...spec,id:"stored-"+i}}));
+  writeFileSync(join(dataDir,"specs.json"),JSON.stringify(tooMany));
+  expect(()=>createLiuiServer({dataDir})).toThrow(/2,000 spec limit/);
+  writeFileSync(join(dataDir,"specs.json"),JSON.stringify([{createdAt:"not-a-date",spec}]));
+  expect(()=>createLiuiServer({dataDir})).toThrow(/Invalid entry/);
  });
  it("returns 404 for unknown specs and routes",async()=>{dataDir=mkdtempSync(join(tmpdir(),"liui-test-"));await start();expect((await fetch(baseUrl+"/v1/specs/missing")).status).toBe(404);expect((await fetch(baseUrl+"/nope")).status).toBe(404);});
 });
