@@ -35,7 +35,7 @@
       "Selected release",
       "v2.8.1",
       "Deployment status",
-      "Recent events",
+      "Event",
       "Target environment",
       "Initiate rollout",
       "Rollback may affect active traffic"
