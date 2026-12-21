@@ -9,7 +9,18 @@ describe("M6 benchmark evaluator",()=>{
  it("rejects malformed JSON, invalid runtime specs and missing required content",()=>{
   expect(evaluateAttempt({...base,output:"{"},task).valid).toBe(false);
   expect(evaluateAttempt({...base,output:JSON.stringify({version:"1.0",id:"bad",root:[{type:"Nope",props:{}}]})},task).valid).toBe(false);
-  expect(evaluateAttempt({...base,output:base.output.replace(/requests/gi,"QPS")},task).valid).toBe(false);
+  expect(evaluateAttempt({...base,output:base.output.replace(/request volume/gi,"QPS")},task).valid).toBe(false);
+ });
+ it("requires React outputs to build, not just to contain the right words",()=>{
+  const reference=task.referenceOutputs.react;
+  expect(evaluateAttempt({...base,track:"react",output:reference},task).valid).toBe(true);
+  const twoDefaults=evaluateAttempt({...base,track:"react",output:reference+"\nexport default function Extra(){return null;}"},task);
+  expect(twoDefaults.valid).toBe(false);expect(twoDefaults.errors.join(" ")).toContain("does not build");
+  const broken=evaluateAttempt({...base,track:"react",output:reference.replace("return <main>","return <main")},task);
+  expect(broken.valid).toBe(false);expect(broken.errors.join(" ")).toContain("does not build");
+  // Build check only: an undefined identifier is valid JavaScript and is not caught here.
+  const unresolved=evaluateAttempt({...base,track:"react",output:'import {missing} from "./does-not-exist";\nconsole.log(missing);\n'+reference},task);
+  expect(unresolved.valid).toBe(false);expect(unresolved.errors.join(" ")).toContain("does not build");
  });
  it("checks structural HTML and React without claiming visual equivalence",()=>{
   expect(evaluateAttempt({...base,track:"html",output:task.referenceOutputs.html},task).valid).toBe(true);

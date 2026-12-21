@@ -85,7 +85,7 @@ LIUI generations are shorter and faster, but its prompt is about 2.5x larger bec
 
 ## Post-hoc "checks v2"
 
-v2 re-scores the saved outputs with requirements derived **only from the task prompt wording**, the same concepts for all three tracks, and LIUI schema validity still deciding first. It was written after seeing the v1 outputs, so it is **not** an official score and is reported next to v1, never instead of it. The v1 evaluator and corpus are unchanged. Fixing the corpus is a separate follow-up so that this baseline stays comparable.
+v2 re-scores the saved outputs with requirements derived **only from the task prompt wording**, the same concepts for all three tracks, and LIUI schema validity still deciding first. It was written after seeing the v1 outputs, so it is **not** an official score and is reported next to v1, never instead of it. The numbers in this report were produced with task set 1.0 and are unchanged. Task set 1.1 (see `packages/benchmark/README.md`) later replaced the checks that could not be derived from the prompts and added a React build check; re-scoring these same outputs with 1.1 is a different measurement and is not the baseline.
 
 ## Incident and verification
 

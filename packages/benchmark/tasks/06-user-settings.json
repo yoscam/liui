@@ -13,13 +13,13 @@
   "checks": {
     "html": [
       "<form",
-      "notifications",
+      "notification",
       "timezone",
       "save settings"
     ],
     "react": [
       "function",
-      "notifications",
+      "notification",
       "timezone",
       "save settings"
     ],
@@ -32,7 +32,7 @@
     ],
     "liuiText": [
       "Notification preferences",
-      "Notifications email",
+      "Notification email",
       "Timezone",
       "Digest frequency",
       "Save settings",
@@ -40,8 +40,8 @@
     ]
   },
   "referenceOutputs": {
-    "html": "<main><h1>Notification settings</h1><form><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button></form><p>Changes take effect immediately.</p></main>",
-    "react": "export default function NotificationSettings(){return <main><h1>Notification settings</h1><Card title=\"Preferences\"><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button><p>Changes take effect immediately.</p></Card></main>;}",
+    "html": "<main><h1>Notification settings</h1><form><label>Notification email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button></form><p>Changes take effect immediately.</p></main>",
+    "react": "import {useState} from \"react\";\nfunction Card({title, children}) { return <section><h2>{title}</h2>{children}</section>; }\nexport default function NotificationSettings() {\n  const [email, setEmail] = useState(\"\");\n  return <main><h1>Notification settings</h1><Card title=\"Preferences\"><label>Notification email<input type=\"email\" value={email} onChange={e => setEmail(e.target.value)} /></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button><p>Changes take effect immediately.</p></Card></main>;\n}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-user-settings",
@@ -62,7 +62,7 @@
             {
               "type": "Input",
               "props": {
-                "label": "Notifications email",
+                "label": "Notification email",
                 "inputType": "text",
                 "stateKey": "notificationEmail"
               }

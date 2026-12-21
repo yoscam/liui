@@ -47,6 +47,8 @@ Plain Node scripts with no new dependencies (`review-build.mjs` uses esbuild and
 - **Token counts:** totals only when every attempt in the relevant group includes provider-reported usage.
 - **Human ratings:** visual and interaction scores remain separate from automated validity.
 
+Task set 1.1 (current): every required check is derivable from its task prompt, and a React output must bundle with esbuild to be valid. The published baseline in `docs/results/qwen4-m6-v1/` was scored with task set 1.0; reports record the task-set version they used.
+
 HTML/React checks are lightweight structural/feature checks. They do not prove semantic equivalence, accessibility, browser correctness or visual quality. LIUI validity proves schema/runtime acceptance, not interface quality. M9 is intended to add screenshot/accessibility evaluation.
 
 ## Reproducibility
