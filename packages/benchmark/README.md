@@ -1,48 +1,42 @@
 # LIUI benchmark harness (M6)
 
-This package provides a deterministic evaluation harness for comparing generated UI artifacts across **HTML**, **React**, and **LIUI JSON**. It does not call a model or require a paid API.
+A deterministic evaluator for generated UI artifacts across **HTML**, **React**, and **LIUI JSON**. It does not call a model or require a paid API.
 
-## Install and validate
+## Validate
 
-From the repository root:
+From the repository root: `pnpm install`, `pnpm benchmark:check`, and `pnpm --filter @liui/benchmark test`.
 
-```bash
-pnpm install
-pnpm benchmark:check
-pnpm --filter @liui/benchmark test
-```
+The four versioned tasks in `tasks/` include a prompt, expected behaviors, lightweight automated checks, and reference outputs for all three tracks. LIUI references are checked against the actual runtime registry.
 
-The task set lives in `packages/benchmark/tasks/`. Each versioned task contains a natural-language prompt, expected behaviors, lightweight automated checks, and reference outputs for all three tracks. The LIUI reference is validated against the actual runtime component registry.
+## Attempt JSONL format
 
-## Record model attempts
-
-Create a UTF-8 JSONL file with one record per generation attempt. Keep attempts separate; use an increasing `attempt` number for repairs. Example:
+Use one record per generation attempt. `runId` identifies one task/model/track repetition; `attempt` starts at 1 and increments for repairs.
 
 ```json
-{"taskId":"performance-dashboard","track":"liui","model":"qwen4-35b-a3b","provider":"lm-studio","promptVersion":"liui-v1","settings":{"temperature":0.2,"contextLength":131072},"attempt":1,"output":"{\\"version\\":\\"1.0\\",...}","durationMs":4200,"usage":{"inputTokens":1800,"outputTokens":420}}
+{"runId":"qwen4-dashboard-01","taskId":"performance-dashboard","track":"liui","model":"qwen4-35b-a3b","provider":"lm-studio","promptVersion":"liui-v1","settings":{"temperature":0.2,"contextLength":131072},"attempt":1,"output":"{... raw generated JSON ...}","durationMs":4200,"usage":{"inputTokens":1800,"outputTokens":420}}
 ```
 
-Required fields: `taskId`, `track` (`html`, `react`, or `liui`), `model`, `provider`, `promptVersion`, `attempt`, `output`, and `durationMs`. Optional fields include decoding/hardware `settings`, timestamp, and provider-reported token usage. Do not estimate missing token counts.
+Required: `runId`, `taskId`, `track` (`html`, `react`, or `liui`), `model`, `provider`, `promptVersion`, `attempt`, `output`, and `durationMs`. Optional: decoding/hardware `settings`, timestamp and provider-reported token usage. Never estimate missing token counts.
 
-Run the evaluator:
+## Run and export
 
 ```bash
-pnpm benchmark:run -- --input ./my-attempts.jsonl --out ./benchmark-results
+pnpm benchmark:run -- --input ./my-attempts.jsonl --out ./benchmark-results --metadata ./run-metadata.json --ratings ./human-ratings.json
 ```
 
-It writes `results.json` and `report.md`. Output artifacts are not committed by default.
+The optional metadata JSON object can record OS, CPU/GPU, RAM, LM Studio version, model quantization and runtime version. The optional ratings JSON array contains separate human ratings (visual and interaction scores 1–5). The evaluator writes `results.json` and `report.md`.
 
 ## Metrics and limitations
 
-- **First-pass validity:** proportion of task/model/track runs whose first attempt passes the track checks.
+- **First-pass validity:** proportion of task repetitions whose first attempt passes the track checks.
 - **Eventual validity:** proportion with any passing attempt.
-- **Attempts to valid / time to valid:** attempts and cumulative generation duration through the first passing attempt; failed runs are excluded from the mean and remain visible in attempt details.
-- **Feature coverage:** proportion of task-specific required markers/components present.
-- **Token counts:** totals only when every attempt in the group includes provider-reported usage.
-- **Human ratings:** visual and interaction ratings are intentionally separate from automated validity. The JSON report format reserves a separate field for future human review imports.
+- **Attempts/time to valid:** retries and cumulative generation duration through the first passing attempt; unsuccessful repetitions remain visible but are excluded from these means.
+- **Feature coverage:** proportion of required markers/components present.
+- **Token counts:** totals only when every attempt in the relevant group includes provider-reported usage.
+- **Human ratings:** visual and interaction scores remain separate from automated validity.
 
-HTML/React checks are deliberately lightweight structural/feature checks. They do not prove semantic equivalence, accessibility, browser correctness or visual quality. LIUI validity proves schema and runtime component-contract acceptance, not that the interface is attractive or useful. Use M9 for screenshot/accessibility evaluation.
+HTML/React checks are lightweight structural/feature checks. They do not prove semantic equivalence, accessibility, browser correctness or visual quality. LIUI validity proves schema/runtime acceptance, not interface quality. M9 is intended to add screenshot/accessibility evaluation.
 
-## Reproducibility checklist
+## Reproducibility
 
-For each run, retain model and exact quantization, provider/runtime version, prompt version, temperature/top-p/other decoding settings, context length, hardware, task-set revision, and whether output tokens/duration include retries. Local Qwen4 runs can record LM Studio and machine details in each record's `settings`. Compare like-for-like tasks and report sample size; do not generalize from this initial four-task corpus.
+Retain exact model and quantization, provider/runtime version, prompt version, decoding parameters, context length, hardware, task-set revision, and whether duration/token counts include retries. Record local Qwen4/LM Studio settings in each record or run metadata. Compare like-for-like tasks and report sample sizes; do not generalize from this initial four-task corpus.
