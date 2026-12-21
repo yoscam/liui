@@ -35,5 +35,11 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Validate benchmark corpus
+        run: pnpm benchmark:check
+
+      - name: Run benchmark fixture end-to-end
+        run: pnpm benchmark:run -- --input packages/benchmark/fixtures/example-attempts.jsonl --out /tmp/liui-benchmark-results
+
       - name: Build
         run: pnpm build

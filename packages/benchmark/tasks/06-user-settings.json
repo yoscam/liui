@@ -1,0 +1,113 @@
+{
+  "id": "user-settings",
+  "category": "settings",
+  "title": "User notification settings",
+  "prompt": "Create a user settings page for notification preferences. Include a notification email input, a timezone selector, a digest frequency selector, a Save settings action, and a note explaining that changes take effect immediately.",
+  "expectedBehaviors": [
+    "Notification email input",
+    "Timezone selection",
+    "Digest frequency selection",
+    "Save settings action",
+    "Immediate-effect note"
+  ],
+  "checks": {
+    "html": [
+      "<form",
+      "notifications",
+      "timezone",
+      "save settings"
+    ],
+    "react": [
+      "function",
+      "notifications",
+      "timezone",
+      "save settings"
+    ],
+    "liuiComponents": [
+      "Card",
+      "Input",
+      "Select",
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Notification preferences",
+      "Notifications email",
+      "Timezone",
+      "Digest frequency",
+      "Save settings",
+      "Changes take effect immediately."
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Notification settings</h1><form><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button></form><p>Changes take effect immediately.</p></main>",
+    "react": "export default function NotificationSettings(){return <main><h1>Notification settings</h1><Card title=\"Preferences\"><label>Notifications email<input type=\"email\"/></label><label>Timezone<select><option>Asia/Jerusalem</option><option>UTC</option></select></label><label>Digest frequency<select><option>Daily</option><option>Weekly</option></select></label><button>Save settings</button><p>Changes take effect immediately.</p></Card></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-user-settings",
+      "title": "Notification settings",
+      "actions": [
+        {
+          "id": "settings.save",
+          "label": "Save settings"
+        }
+      ],
+      "root": [
+        {
+          "type": "Card",
+          "props": {
+            "title": "Notification preferences"
+          },
+          "children": [
+            {
+              "type": "Input",
+              "props": {
+                "label": "Notifications email",
+                "inputType": "text",
+                "stateKey": "notificationEmail"
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Timezone",
+                "stateKey": "timezone",
+                "options": [
+                  "Asia/Jerusalem",
+                  "UTC"
+                ]
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Digest frequency",
+                "stateKey": "digestFrequency",
+                "options": [
+                  "Daily",
+                  "Weekly"
+                ]
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "label": "Save settings"
+              },
+              "action": {
+                "id": "settings.save"
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "info",
+                "message": "Changes take effect immediately."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

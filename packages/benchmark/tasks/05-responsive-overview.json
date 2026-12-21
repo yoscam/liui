@@ -1,0 +1,109 @@
+{
+  "id": "responsive-overview",
+  "category": "responsive-layout",
+  "title": "Responsive product overview",
+  "prompt": "Create a responsive operations overview for a small screen and desktop. Show a page title, two summary metrics, a grid of service cards, and a compact mobile-friendly status area. Prioritize readable layout and clear hierarchy.",
+  "expectedBehaviors": [
+    "Page title and summary metrics",
+    "Service cards arranged in a responsive grid",
+    "Mobile-friendly status area"
+  ],
+  "checks": {
+    "html": [
+      "<main",
+      "grid",
+      "mobile"
+    ],
+    "react": [
+      "function",
+      "grid",
+      "mobile"
+    ],
+    "liuiComponents": [
+      "Grid",
+      "Metric",
+      "Card"
+    ],
+    "liuiText": [
+      "Operations overview",
+      "Active services",
+      "Incidents",
+      "API",
+      "Search",
+      "Mobile status"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main class=\"responsive-overview\"><h1>Operations overview</h1><section class=\"metrics\"><article><h2>Active services</h2><strong>8</strong></article><article><h2>Incidents</h2><strong>1</strong></article></section><section class=\"grid\"><article class=\"service-card\">API healthy</article><article class=\"service-card\">Search healthy</article></section><aside class=\"mobile-status\">Mobile status: all critical services available</aside></main>",
+    "react": "export default function ResponsiveOverview(){return <main className=\"responsive-overview\"><h1>Operations overview</h1><section className=\"grid\"><Metric label=\"Active services\" value={8}/><Metric label=\"Incidents\" value={1}/><Card title=\"API\">Healthy</Card><Card title=\"Search\">Healthy</Card></section><aside className=\"mobile-status\">Mobile status: all critical services available</aside></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-responsive-overview",
+      "title": "Operations overview",
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "vertical",
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Grid",
+              "props": {
+                "columns": 2,
+                "gap": 12
+              },
+              "children": [
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Active services",
+                    "value": 8
+                  }
+                },
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Incidents",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Grid",
+              "props": {
+                "columns": 2,
+                "gap": 12
+              },
+              "children": [
+                {
+                  "type": "Card",
+                  "props": {
+                    "title": "API",
+                    "description": "Healthy"
+                  }
+                },
+                {
+                  "type": "Card",
+                  "props": {
+                    "title": "Search",
+                    "description": "Healthy"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "info",
+                "message": "Mobile status: all critical services available"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

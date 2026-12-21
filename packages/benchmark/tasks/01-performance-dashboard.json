@@ -1,0 +1,140 @@
+{
+  "id": "performance-dashboard",
+  "category": "dashboard",
+  "title": "Service performance dashboard",
+  "prompt": "Create a responsive service performance dashboard for an API. Show request volume, p95 latency and error rate as prominent metrics, a time-series traffic chart, and a table of the slowest endpoints with method, path and latency. Include a clear warning when latency exceeds the target.",
+  "expectedBehaviors": [
+    "Three headline metrics with units",
+    "Traffic chart over time",
+    "Slow endpoint table",
+    "Latency warning"
+  ],
+  "checks": {
+    "html": [
+      "<table",
+      "p95",
+      "requests",
+      "latency"
+    ],
+    "react": [
+      "function",
+      "p95",
+      "requests",
+      "latency"
+    ],
+    "liuiComponents": [
+      "Metric",
+      "Chart",
+      "Table",
+      "Alert"
+    ],
+    "liuiText": [
+      "Requests",
+      "p95 latency",
+      "Error rate",
+      "Traffic",
+      "Path",
+      "Latency exceeds target"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>API performance</h1><section><article><h2>Requests</h2><strong>24.8k</strong></article><article><h2>p95 latency</h2><strong>420 ms</strong></article><article><h2>Error rate</h2><strong>0.8%</strong></article></section><h2>Traffic</h2><svg role=\"img\" aria-label=\"Requests over time\"></svg><h2>Slow endpoints</h2><table><thead><tr><th>Method</th><th>Path</th><th>Latency</th></tr></thead><tbody><tr><td>GET</td><td>/api/search</td><td>420 ms</td></tr></tbody></table><p role=\"alert\">Latency exceeds target</p></main>",
+    "react": "export default function PerformanceDashboard(){return <main><h1>API performance</h1><section><Metric label=\"Requests\" value=\"24.8k\"/><Metric label=\"p95 latency\" value=\"420 ms\"/><Metric label=\"Error rate\" value=\"0.8%\"/></section><TrafficChart title=\"Traffic\"/><EndpointTable title=\"Slow endpoints\"/><Alert>Latency exceeds target</Alert></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-performance-dashboard",
+      "title": "API performance",
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "vertical",
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Grid",
+              "props": {
+                "columns": 3,
+                "gap": 12
+              },
+              "children": [
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Requests",
+                    "value": "24.8k"
+                  }
+                },
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "p95 latency",
+                    "value": 420,
+                    "unit": "ms"
+                  }
+                },
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Error rate",
+                    "value": 0.8,
+                    "unit": "%"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Chart",
+              "props": {
+                "title": "Traffic",
+                "chartType": "line",
+                "xKey": "time",
+                "series": [
+                  {
+                    "dataKey": "requests",
+                    "label": "Requests"
+                  }
+                ],
+                "data": [
+                  {
+                    "time": "09:00",
+                    "requests": 120
+                  },
+                  {
+                    "time": "10:00",
+                    "requests": 180
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Method",
+                  "Path",
+                  "Latency"
+                ],
+                "rows": [
+                  [
+                    "GET",
+                    "/api/search",
+                    "420 ms"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "message": "Latency exceeds target"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+import {describe,expect,it} from "vitest";
+import {createSummary,evaluateAttempt,evaluateRecords,loadTasks,parseInputJsonl,renderMarkdown} from "../src/evaluate.js";
+import type {BenchmarkAttempt} from "../src/types.js";
+const tasks=loadTasks(),task=tasks[0]!;
+const base:BenchmarkAttempt={runId:"replicate-1",taskId:task.id,track:"liui",model:"test-model",provider:"local",promptVersion:"test-v1",attempt:1,output:JSON.stringify(task.referenceOutputs.liui),durationMs:125,usage:{inputTokens:100,outputTokens:50}};
+describe("M6 benchmark evaluator",()=>{
+ it("loads six tasks and validates reference outputs for all tracks",()=>expect(tasks.length).toBe(6));
+ it("accepts valid LIUI and computes component plus content coverage",()=>{const result=evaluateAttempt(base,task);expect(result.valid).toBe(true);expect(result.featureCoverage).toBe(1);});
+ it("rejects malformed JSON, invalid runtime specs and missing required content",()=>{
+  expect(evaluateAttempt({...base,output:"{"},task).valid).toBe(false);
+  expect(evaluateAttempt({...base,output:JSON.stringify({version:"1.0",id:"bad",root:[{type:"Nope",props:{}}]})},task).valid).toBe(false);
+  expect(evaluateAttempt({...base,output:base.output.replace(/requests/gi,"QPS")},task).valid).toBe(false);
+ });
+ it("checks structural HTML and React without claiming visual equivalence",()=>{
+  expect(evaluateAttempt({...base,track:"html",output:task.referenceOutputs.html},task).valid).toBe(true);
+  expect(evaluateAttempt({...base,track:"react",output:task.referenceOutputs.react},task).valid).toBe(true);
+ });
+ it("parses JSONL and requires run IDs",()=>{
+  expect(parseInputJsonl(JSON.stringify(base))).toHaveLength(1);
+  expect(()=>parseInputJsonl("{bad")).toThrow();
+  expect(()=>parseInputJsonl(JSON.stringify({...base,runId:undefined}))).toThrow();
+ });
+ it("rejects duplicate or non-contiguous retry numbering",()=>{
+  expect(()=>parseInputJsonl([base,{...base,attempt:1}].map(item=>JSON.stringify(item)).join("\n"))).toThrow();
+  expect(()=>parseInputJsonl(JSON.stringify({...base,attempt:2}))).toThrow();
+ });
+ it("groups retries by replicate and exports Markdown",()=>{
+  const retries=[base,{...base,attempt:2,output:"{",durationMs:80}];
+  const summary=createSummary(evaluateRecords(retries,tasks),{machine:"test"});
+  expect(summary.totals.taskRuns).toBe(1);
+  expect(summary.totals.firstPassValidRate).toBe(1);
+  expect(renderMarkdown(summary)).toContain("Results by track");
+ });
+ it("does not invent token totals when usage is missing",()=>{const withoutUsage={...base};delete withoutUsage.usage;expect(createSummary([evaluateAttempt(withoutUsage,task)]).totals.inputTokens).toBeNull();});
+});

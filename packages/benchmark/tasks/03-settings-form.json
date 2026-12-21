@@ -1,0 +1,133 @@
+{
+  "id": "settings-form",
+  "category": "form",
+  "title": "Service configuration form",
+  "prompt": "Create a service configuration form for an operator. Include a service name text input, an environment selector with development/staging/production options, a numeric replica count, and Save and Cancel actions. Show a warning that production changes require approval.",
+  "expectedBehaviors": [
+    "Service name input",
+    "Environment selection",
+    "Replica count input",
+    "Save and Cancel actions",
+    "Production approval warning"
+  ],
+  "checks": {
+    "html": [
+      "<form",
+      "service name",
+      "production",
+      "replicas"
+    ],
+    "react": [
+      "function",
+      "service name",
+      "production",
+      "replicas"
+    ],
+    "liuiComponents": [
+      "Input",
+      "Select",
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Service name",
+      "Environment",
+      "Replicas",
+      "Save",
+      "Cancel",
+      "Production changes require approval"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Service settings</h1><form><label>Service name<input name=\"service\" type=\"text\"/></label><label>Environment<select><option>development</option><option>staging</option><option>production</option></select></label><label>Replicas<input name=\"replicas\" type=\"number\"/></label><button type=\"submit\">Save</button><button type=\"button\">Cancel</button></form><p role=\"alert\">Production changes require approval</p></main>",
+    "react": "export default function ServiceSettings(){return <main><h1>Service settings</h1><form><label>Service name<input type=\"text\"/></label><label>Environment<select><option>development</option><option>staging</option><option>production</option></select></label><label>Replicas<input type=\"number\"/></label><button>Save</button><button>Cancel</button><Alert>Production changes require approval</Alert></form></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-service-settings",
+      "title": "Service settings",
+      "actions": [
+        {
+          "id": "settings.save",
+          "label": "Save"
+        },
+        {
+          "id": "settings.cancel",
+          "label": "Cancel"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "vertical",
+            "gap": 12
+          },
+          "children": [
+            {
+              "type": "Input",
+              "props": {
+                "label": "Service name",
+                "stateKey": "serviceName"
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Environment",
+                "stateKey": "environment",
+                "options": [
+                  "development",
+                  "staging",
+                  "production"
+                ]
+              }
+            },
+            {
+              "type": "Input",
+              "props": {
+                "label": "Replicas",
+                "inputType": "number",
+                "stateKey": "replicas"
+              }
+            },
+            {
+              "type": "Stack",
+              "props": {
+                "direction": "horizontal",
+                "gap": 8
+              },
+              "children": [
+                {
+                  "type": "Button",
+                  "props": {
+                    "label": "Save"
+                  },
+                  "action": {
+                    "id": "settings.save"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "props": {
+                    "label": "Cancel",
+                    "variant": "secondary"
+                  },
+                  "action": {
+                    "id": "settings.cancel"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "message": "Production changes require approval"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

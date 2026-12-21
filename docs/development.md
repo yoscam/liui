@@ -11,6 +11,7 @@
 pnpm install
 pnpm typecheck
 pnpm test
+pnpm benchmark:check
 pnpm build
 ```
 
@@ -57,9 +58,15 @@ Recommended agent sequence: list components, draft the JSON, validate, submit, t
 
 The API validates against both the versioned schema and runtime component registry, including component-specific property types and constraints. Schema parsing is pre-bounded for serialized size, nesting depth and value count. A valid spec can be submitted once per ID; duplicate IDs return 409. Invalid specs return 422. Request bodies are limited to 256 KB and the store holds up to 2,000 specs.
 
+## Benchmarking (M6)
+
+The `@liui/benchmark` package provides six tasks with reference HTML, React and LIUI outputs. It evaluates JSONL generation attempts, groups retries by run ID, validates LIUI outputs against the runtime registry, and exports JSON and Markdown reports. See [benchmarking.md](benchmarking.md) and [the package README](../packages/benchmark/README.md).
+
+CI validates the task corpus and runs deterministic evaluator tests; model inference remains an optional local run and requires no cloud credentials.
+
 ## Tests
 
-The server test suite covers API validation, duplicate IDs, size limits, persistence across restart, and an MCP client submitting a spec that the Studio read endpoints can immediately retrieve.
+The server test suite covers API validation, duplicate IDs, size limits, persistence across restart, and an MCP client submitting a spec that the Studio read endpoints can immediately retrieve. The benchmark suite covers reference assets, output validation, retry aggregation, token-metadata handling and Markdown export.
 
 ## Milestone history
 
@@ -71,12 +78,13 @@ The server test suite covers API validation, duplicate IDs, size limits, persist
 | M3 | Loopback HTTP API, MCP agent tools, typed client and integration documentation | Complete |
 | M4 | Persistent spec store, Studio discovery/preview workflow and MCP-to-Studio end-to-end test | Complete |
 | M5 | Validation preflight limits, component property contracts, browser-origin protections and persistence hardening | Complete |
+| M6 | Evaluation corpus, deterministic validation harness and JSON/Markdown reporting | In progress |
 
 ## Upcoming milestones
 
 The [product and engineering roadmap](roadmap.md) is the planning source of truth for M6–M10. The sequence is:
 
-- **M6 — Evaluation and benchmarking:** build task corpus, reference outputs, automated validation and comparable reports for HTML, React and LIUI generation.
+- **M6 — Evaluation and benchmarking:** establish comparable HTML, React and LIUI generation results.
 - **M7 — Prompt engineering and model guidance:** version prompt assets, few-shot examples and model-optional guidance; evaluate against the M6 regression set.
 - **M8 — Component system v2:** improve component contracts, layout, state and interaction semantics based on measured gaps.
 - **M9 — Visual quality and regression:** capture actual renderer output, add screenshot regression and accessibility checks.
