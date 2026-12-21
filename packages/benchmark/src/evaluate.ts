@@ -24,7 +24,9 @@ export function loadTasks(tasksDir=fileURLToPath(new URL("../tasks/",import.meta
   const reference=validateForRuntime(task.referenceOutputs.liui,registry);
   if(!reference.success)throw new Error("Reference LIUI spec is invalid for "+task.id+": "+reference.errors.join("; "));
   const used=taskTypes(reference.spec.root);
-  for(const component of task.checks.liuiComponents)if(!used.has(component))throw new Error("Reference LIUI output does not use "+component+" in "+task.id);\n  const referenceText=JSON.stringify(reference.spec).toLowerCase();\n  for(const phrase of task.checks.liuiText)if(!referenceText.includes(phrase.toLowerCase()))throw new Error("Reference LIUI output is missing required text "+phrase+" in "+task.id);
+  for(const component of task.checks.liuiComponents)if(!used.has(component))throw new Error("Reference LIUI output does not use "+component+" in "+task.id);
+  const referenceText=JSON.stringify(reference.spec).toLowerCase();
+  for(const phrase of task.checks.liuiText)if(!referenceText.includes(phrase.toLowerCase()))throw new Error("Reference LIUI output is missing required text "+phrase+" in "+task.id);
  }
  return tasks;
 }
