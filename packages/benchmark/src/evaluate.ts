@@ -30,7 +30,7 @@ export function loadTasks(tasksDir=fileURLToPath(new URL("../tasks/",import.meta
 }
 
 export function parseInputJsonl(content:string):BenchmarkAttempt[]{
- return content.split(/\r?\n/).map((line,index)=>({line,index})).filter(item=>item.line.trim()).map(({line,index})=>{
+ const records=content.split(/\r?\n/).map((line,index)=>({line,index})).filter(item=>item.line.trim()).map(({line,index})=>{
   let value:unknown;try{value=JSON.parse(line);}catch{throw new Error("Invalid JSON on input line "+(index+1));}
   if(!isRecord(value))throw new Error("Input line "+(index+1)+" must be an object");
   const item=value as unknown as BenchmarkAttempt;
@@ -38,8 +38,13 @@ export function parseInputJsonl(content:string):BenchmarkAttempt[]{
   if(!Number.isInteger(item.attempt)||item.attempt<1)throw new Error("Attempt must be a positive integer on line "+(index+1));
   if(typeof item.output!=="string"||!item.output.trim())throw new Error("Output must be a non-empty string on line "+(index+1));
   if(!Number.isFinite(item.durationMs)||item.durationMs<0)throw new Error("durationMs must be a non-negative number on line "+(index+1));
+  if(item.usage)for(const [key,count] of Object.entries(item.usage))if(!["inputTokens","outputTokens"].includes(key)||!Number.isFinite(count)||Number(count)<0)throw new Error("Token usage must contain non-negative finite inputTokens/outputTokens on line "+(index+1));
   return item;
  });
+ const groups=new Map<string,number[]>();
+ for(const item of records){const key=[item.runId,item.taskId,item.track,item.model,item.provider,item.promptVersion].join("|");const attempts=groups.get(key)??[];if(attempts.includes(item.attempt))throw new Error("Duplicate attempt number "+item.attempt+" for run "+item.runId);attempts.push(item.attempt);groups.set(key,attempts);}
+ for(const [key,attempts] of groups){attempts.sort((a,b)=>a-b);if(attempts.some((attempt,index)=>attempt!==index+1))throw new Error("Attempt numbers must be contiguous from 1 for run "+key.split("|")[0]);}
+ return records;
 }
 
 export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):EvaluatedAttempt{
