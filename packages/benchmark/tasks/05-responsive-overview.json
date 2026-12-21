@@ -23,11 +23,19 @@
       "Grid",
       "Metric",
       "Card"
+    ],
+    "liuiText": [
+      "Operations overview",
+      "Active services",
+      "Incidents",
+      "API",
+      "Search",
+      "Mobile status"
     ]
   },
   "referenceOutputs": {
     "html": "<main class=\"responsive-overview\"><h1>Operations overview</h1><section class=\"metrics\"><article><h2>Active services</h2><strong>8</strong></article><article><h2>Incidents</h2><strong>1</strong></article></section><section class=\"grid\"><article class=\"service-card\">API healthy</article><article class=\"service-card\">Search healthy</article></section><aside class=\"mobile-status\">Mobile status: all critical services available</aside></main>",
-    "react": "export default function ResponsiveOverview(){return <main className=\"responsive-overview\"><h1>Operations overview</h1><section className=\"grid\"><Metric label=\"Active services\" value={8}/><Metric label=\"Incidents\" value={1}/><Card title=\"API\">Healthy</Card><Card title=\"Search\">Healthy</Card></section><aside className=\"mobile-status\">Mobile status: all critical services available</aside></main>;",
+    "react": "export default function ResponsiveOverview(){return <main className=\"responsive-overview\"><h1>Operations overview</h1><section className=\"grid\"><Metric label=\"Active services\" value={8}/><Metric label=\"Incidents\" value={1}/><Card title=\"API\">Healthy</Card><Card title=\"Search\">Healthy</Card></section><aside className=\"mobile-status\">Mobile status: all critical services available</aside></main>;}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-responsive-overview",
