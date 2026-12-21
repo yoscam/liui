@@ -1,0 +1,117 @@
+{
+  "id": "operations-console",
+  "category": "operations-console",
+  "title": "Deployment operations console",
+  "prompt": "Create a deployment operations console. Show the currently selected release, deployment status, a list of recent deployment events, and controls to choose a target environment and initiate a rollout. Make clear that rollout initiation is an operator action and show a rollback warning.",
+  "expectedBehaviors": [
+    "Selected release and status",
+    "Recent deployment events",
+    "Target environment control",
+    "Rollout action",
+    "Rollback warning"
+  ],
+  "checks": {
+    "html": [
+      "<table",
+      "release",
+      "rollout",
+      "rollback"
+    ],
+    "react": [
+      "function",
+      "release",
+      "rollout",
+      "rollback"
+    ],
+    "liuiComponents": [
+      "Card",
+      "Metric",
+      "Table",
+      "Select",
+      "Button",
+      "Alert"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Deployment operations</h1><article><h2>Selected release</h2><strong>v2.8.1</strong><p>Deployment status: Ready</p></article><h2>Recent events</h2><table><tr><th>Time</th><th>Event</th></tr><tr><td>10:42</td><td>Build completed</td></tr></table><label>Target environment<select><option>staging</option><option>production</option></select></label><button>Initiate rollout</button><p role=\"alert\">Rollback may affect active traffic</p></main>",
+    "react": "export default function DeploymentConsole(){return <main><h1>Deployment operations</h1><Card title=\"Selected release\">v2.8.1 — Deployment status: Ready</Card><DeploymentEvents title=\"Recent events\"/><Select label=\"Target environment\"/><Button>Initiate rollout</Button><Alert>Rollback may affect active traffic</Alert></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-deployment-console",
+      "title": "Deployment operations",
+      "actions": [
+        {
+          "id": "deployment.rollout",
+          "label": "Initiate rollout"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "direction": "vertical",
+            "gap": 12
+          },
+          "children": [
+            {
+              "type": "Card",
+              "props": {
+                "title": "Selected release",
+                "description": "v2.8.1 — Deployment status: Ready"
+              }
+            },
+            {
+              "type": "Metric",
+              "props": {
+                "label": "Deployment status",
+                "value": "Ready"
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Time",
+                  "Event"
+                ],
+                "rows": [
+                  [
+                    "10:42",
+                    "Build completed"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Target environment",
+                "stateKey": "targetEnvironment",
+                "options": [
+                  "staging",
+                  "production"
+                ]
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "label": "Initiate rollout"
+              },
+              "action": {
+                "id": "deployment.rollout"
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "message": "Rollback may affect active traffic"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
