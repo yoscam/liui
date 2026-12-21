@@ -24,7 +24,7 @@ Required: `runId`, `taskId`, `track` (`html`, `react`, or `liui`), `model`, `pro
 pnpm benchmark:run -- --input ./my-attempts.jsonl --out ./benchmark-results --metadata ./run-metadata.json --ratings ./human-ratings.json
 ```
 
-The optional metadata JSON object can record OS, CPU/GPU, RAM, LM Studio version, model quantization and runtime version. The optional ratings JSON array contains separate human ratings (visual and interaction scores 1–5). The evaluator writes `results.json` and `report.md`.
+The optional metadata JSON object can record OS, CPU/GPU, RAM, LM Studio version, model quantization and runtime version. The optional ratings JSON array contains separate human ratings (visual and interaction integer scores 1–5). Each rating must reference an existing `runId`, `taskId` and `track` in the attempts file; duplicate ratings for the same run/reviewer are rejected. See `fixtures/example-human-ratings.json`. The evaluator writes `results.json` and `report.md`. Reports include both per-track and per-task/per-track aggregates.
 
 ## Metrics and limitations
 
