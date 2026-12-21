@@ -21,16 +21,21 @@ LIUI is a model-independent declarative UI layer for AI agents and interactive a
 
 ### M6 — Evaluation and benchmarking
 
-**Status:** Baseline-ready; local model runs and broader quality calibration remain. The six-task corpus, deterministic evaluator, frozen Qwen4 prompt/runbook, task-level reporting and human-rating validation are implemented. Dependencies are now locked with a committed `pnpm-lock.yaml`, exact pnpm version enforcement and frozen-lockfile CI.
+**Status:** Baseline run complete (2026-12-21); acceptance criteria met. The six-task corpus, deterministic evaluator, frozen Qwen4 prompt/runbook, task-level reporting, human-rating validation and scripted local-run tooling are implemented, and the first 54-generation pilot is published in [docs/results/qwen4-m6-v1](results/qwen4-m6-v1/README.md). Dependencies are locked with a committed `pnpm-lock.yaml`, exact pnpm version enforcement and frozen-lockfile CI.
+
+Open items (none block the acceptance criteria):
+- Human visual/interaction ratings of the baseline outputs are pending; the blinded review kit is ready.
+- LIUI prompt variants and repair-loop evaluation moved to M7, because the baseline is first-pass only and its failures motivate them.
+- Roughly 29% of the corpus's required checks (20 of 69) cannot be derived from the task prompts. Corpus fixes will be proposed separately so the baseline stays comparable.
 
 **Goal:** Establish reproducible evidence for LIUI's central proposition: constrained declarative UI generation can be more efficient and reliable than generating conventional UI code directly.
 
 Scope:
 - Create a benchmark task set spanning dashboards, data tables, forms, settings, operational consoles and responsive layouts.
 - Provide task descriptions, reference specifications, expected behaviors and evaluation rubrics. (Initial six-task corpus implemented.)
-- Compare at least three tracks: direct HTML generation, direct React generation, and LIUI JSON generation. Include prompt variants within the LIUI track.
+- Compare at least three tracks: direct HTML generation, direct React generation, and LIUI JSON generation. Include prompt variants within the LIUI track. (Baseline uses one frozen prompt per track; LIUI prompt variants are evaluated in M7.)
 - Build a repeatable harness for validating outputs, recording generation attempts and producing machine-readable results. (Implemented; local inference remains external.)
-- Measure input/output token counts where provider metadata makes them available, first-pass validity, repair attempts, time-to-valid-spec, component coverage and task completion.
+- Measure input/output token counts where provider metadata makes them available, first-pass validity, repair attempts, time-to-valid-spec, component coverage and task completion. (The baseline measures first-pass only; repair attempts are evaluated in M7.)
 - Separate objective automated metrics from human visual/interaction ratings; do not treat schema validity as a proxy for visual quality.
 - Document model, provider, decoding settings, prompt version, runtime version and hardware for every run.
 
@@ -57,7 +62,8 @@ Scope:
 - Define prompt strategies for planning, component selection, validation, repair and graceful fallback.
 - Compare compact catalog descriptions with expanded documentation.
 - Test model-specific guidance as optional profiles, not assumptions embedded in the core specification.
-- Use M6 results to select prompts and evaluate regressions.
+- Use M6 results to select prompts and evaluate regressions. The M6 baseline's LIUI failures (bracket-nesting errors in single-line JSON, and keys placed on the wrong level between a node and its `props`) are the first targets.
+- Evaluate LIUI prompt variants and the repair loop against the baseline. Develop variants on separate dev tasks and confirm on held-out tasks, keeping the six M6 tasks as the regression set.
 
 Acceptance criteria:
 - Prompt assets are versioned and independently testable.

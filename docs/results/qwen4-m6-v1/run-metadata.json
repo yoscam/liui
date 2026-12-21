@@ -1,0 +1,114 @@
+{
+  "experimentId": "qwen4-m6-v1",
+  "date": "2026-12-21",
+  "repositoryCommit": "88559251fa8a30e5c93659ef31e093501b2780c6",
+  "taskSetRevision": "six-task M6 corpus at repositoryCommit",
+  "dependencyLockfileSha": "54988562edc68439e99904d493f16b36c57a3e1e",
+  "toolchain": {
+    "node": "v22.13.1",
+    "pnpm": "10.26.1"
+  },
+  "model": {
+    "id": "qwen/qwen4-35b-a3b",
+    "quantization": "Q4_K_M",
+    "fileName": "Qwen4-35B-A3B-Q4_K_M.gguf (lmstudio-community/Qwen4-35B-A3B-GGUF)"
+  },
+  "provider": {
+    "name": "LM Studio",
+    "version": "0.4.32 Build 3 (from LM Studio historical-version-info; confirm in About)",
+    "runtime": "llama.cpp-win-x86_64-nvidia-cuda-avx2",
+    "runtimeVersion": "2.89.0"
+  },
+  "hardware": {
+    "os": "Microsoft Windows 11 Pro 10.0.26300 (build 26300)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "gpu": "NVIDIA RTX A500 Laptop GPU (4 GB)",
+    "gpuOffloadLayers": 4,
+    "cpuThreadPoolSize": 7,
+    "systemRamGB": 64,
+    "nvidiaDriver": "596.58",
+    "powerThermalConditions": "Windows power plan: Balanced. Thermal throttling and clock behaviour were NOT monitored during this run (hw-monitor.ps1 was not started); durations may include unrecorded throttling."
+  },
+  "context": {
+    "displayedLoadedContext": "133120 tokens",
+    "configuredContextTokens": 133120,
+    "contextOverflow": "Truncate Middle",
+    "limitResponseLength": false
+  },
+  "sampling": {
+    "preset": "qwen4_1",
+    "temperature": 1,
+    "topP": 0.95,
+    "topK": 20,
+    "minP": "disabled",
+    "repeatPenalty": "disabled",
+    "presencePenalty": "disabled",
+    "seed": "unavailable (random seed)",
+    "structuredOutput": false,
+    "stopStrings": "none"
+  },
+  "promptVersions": {
+    "html": "m6-html-v1",
+    "react": "m6-react-v1",
+    "liui": "m6-liui-v1"
+  },
+  "timing": {
+    "method": "script wall-clock from request send to end of streamed response (client-side, localhost)",
+    "modelLoadIncluded": false,
+    "notes": "Model was already loaded before the run (warm). Final records were generated sequentially with no parallelism (verified against the LM Studio server log). Wall-clock includes unrecorded thermal effects."
+  },
+  "sessionContext": {
+    "client": "Scripted LM Studio /v1/chat/completions (benchmark-runs/qwen4-m6-v1/generate.mjs): streaming, one fresh single-user-message request per generation, no system prompt",
+    "injectedSystemPrompt": "none (LM Studio System Prompt field empty, confirmed by user 2026-12-21)",
+    "projectContext": "none",
+    "notes": "Not directly comparable with manual LM Studio chat runs. Prompt = shared + track instruction + task prompt joined by blank lines, per docs/benchmark-prompts.md. Sampling params sent explicitly per request. reasoning_effort sent per request (verify honored). usage.outputTokens may include reasoning tokens; reasoning text is stored separately in raw/*.json and is not part of the evaluated output."
+  },
+  "reasoning": {
+    "reasoningEffort": "High",
+    "enableThinking": true,
+    "preserveThinking": true,
+    "reasoningBudget": "unrestricted"
+  },
+  "loadSettings": {
+    "evaluationBatchSize": 512,
+    "physicalBatchSize": 128,
+    "maxConcurrentPredictions": 1,
+    "unifiedKvCache": true,
+    "contextCheckpoints": 8,
+    "offloadKvCacheToGpu": true,
+    "modelLoadMode": "Auto",
+    "onDemandTensorLoading": "Auto",
+    "numberOfExperts": 8,
+    "forceMoeExpertsToCpuLayers": 0,
+    "moeExpertCacheMiB": 0,
+    "speculativeDecoding": "Off",
+    "flashAttention": "Auto",
+    "kCacheQuantization": "off",
+    "vCacheQuantization": "off",
+    "ropeFrequencyBase": "Auto",
+    "ropeFrequencyScale": "Auto"
+  },
+  "promptPackSha256": "a4089e83239817021996f6f2c5411e7a5506c35d132aaf020538f684d25a0423",
+  "runScope": {
+    "label": "full pilot: 3 repetitions",
+    "tasks": 6,
+    "tracks": 3,
+    "repetitions": 3,
+    "attempts": 54,
+    "firstGenerationStarted": "2026-12-21 09:26:54",
+    "lastGenerationFinished": "2026-12-21 19:29:17",
+    "totalGenerationHours": 6.49,
+    "note": "Exploratory pilot, one model, temperature 1, random seed. Runs within a task are not independent; report intervals as optimistic. Repetition 1 was generated 2026-12-21 09:26-11:24; repetitions 2-3 later the same day.",
+    "incidents": [
+      "2026-12-21 11:38-14:25: two generator processes ran concurrently against LM Studio (parallel=1), so requests queued behind each other. Durations and time-to-first-token of the 11 records started in that window were inflated and are NOT used. They were quarantined (raw-quarantined-dual-run/, kept as evidence) and regenerated sequentially. All 54 final records were verified one-at-a-time (verify-clean.mjs): no overlaps, max time-to-first-token 11.8 s.",
+      "2026-12-21 11:24: repetition 1 run stopped by the operator; one in-flight request was disconnected and discarded.",
+      "A single-instance lock guard was added to the generator afterwards."
+    ]
+  },
+  "promptRepairs": "none: first-pass only, no repair attempts",
+  "evaluator": {
+    "repoCommit": "88559251fa8a30e5c93659ef31e093501b2780c6",
+    "taskSetVersion": "1.0",
+    "note": "HTML/React checks are string-feature checks; LIUI check = schema/runtime validation + required component/text phrases (exact, case-insensitive)."
+  }
+}

@@ -1,0 +1,80 @@
+Per attempt (v1 -> v2):
+
+data-table             html  v1=PASS  v2=PASS  
+data-table             html  v1=PASS  v2=PASS  
+data-table             html  v1=PASS  v2=PASS  
+data-table             liui  v1=PASS  v2=PASS  
+data-table             liui  v1=PASS  v2=PASS  
+data-table             liui  v1=fail  v2=fail  [schema/syntax failure]
+data-table             react v1=PASS  v2=PASS  
+data-table             react v1=PASS  v2=PASS  
+data-table             react v1=PASS  v2=PASS  
+operations-console     html  v1=fail  v2=PASS  
+operations-console     html  v1=fail  v2=PASS  
+operations-console     html  v1=fail  v2=PASS  
+operations-console     liui  v1=fail  v2=fail  [schema/syntax failure]
+operations-console     liui  v1=fail  v2=PASS  
+operations-console     liui  v1=fail  v2=PASS  
+operations-console     react v1=PASS  v2=PASS  
+operations-console     react v1=PASS  v2=PASS  
+operations-console     react v1=PASS  v2=PASS  
+performance-dashboard  html  v1=PASS  v2=PASS  
+performance-dashboard  html  v1=PASS  v2=PASS  
+performance-dashboard  html  v1=PASS  v2=PASS  
+performance-dashboard  liui  v1=fail  v2=PASS  
+performance-dashboard  liui  v1=fail  v2=fail  [schema/syntax failure]
+performance-dashboard  liui  v1=fail  v2=fail  v2 missing: request volume; p95 latency; error rate; traffic chart over time; slow endpoints table (method, path, latency); latency-over-target warning
+performance-dashboard  react v1=PASS  v2=PASS  
+performance-dashboard  react v1=PASS  v2=PASS  
+performance-dashboard  react v1=PASS  v2=PASS  
+responsive-overview    html  v1=fail  v2=fail  v2 missing: compact mobile-friendly status area
+responsive-overview    html  v1=fail  v2=PASS  
+responsive-overview    html  v1=PASS  v2=PASS  
+responsive-overview    liui  v1=fail  v2=PASS  
+responsive-overview    liui  v1=fail  v2=PASS  
+responsive-overview    liui  v1=fail  v2=fail  v2 missing: compact mobile-friendly status area
+responsive-overview    react v1=fail  v2=fail  v2 missing: compact mobile-friendly status area
+responsive-overview    react v1=PASS  v2=PASS  
+responsive-overview    react v1=fail  v2=PASS  
+settings-form          html  v1=PASS  v2=PASS  
+settings-form          html  v1=PASS  v2=PASS  
+settings-form          html  v1=PASS  v2=PASS  
+settings-form          liui  v1=fail  v2=PASS  
+settings-form          liui  v1=PASS  v2=PASS  
+settings-form          liui  v1=fail  v2=PASS  
+settings-form          react v1=PASS  v2=PASS  
+settings-form          react v1=fail  v2=PASS  
+settings-form          react v1=PASS  v2=PASS  
+user-settings          html  v1=PASS  v2=PASS  
+user-settings          html  v1=PASS  v2=PASS  
+user-settings          html  v1=PASS  v2=PASS  
+user-settings          liui  v1=fail  v2=fail  [schema/syntax failure]
+user-settings          liui  v1=fail  v2=fail  [schema/syntax failure]
+user-settings          liui  v1=fail  v2=fail  [schema/syntax failure]
+user-settings          react v1=PASS  v2=PASS  
+user-settings          react v1=PASS  v2=PASS  
+user-settings          react v1=fail  v2=PASS  
+
+Per track (first-pass valid), v1 vs v2:
+
+html  v1 13/18   v2 17/18
+react v1 14/18   v2 17/18
+liui  v1 3/18   v2 10/18   (schema-valid 12/18)
+
+Attempts whose verdict changed: 14/54
+
+Per track with Wilson 95% intervals (runs within a task are not independent; treat intervals as optimistic):
+
+html  v1 13/18 [49%-88%]   v2 17/18 [74%-99%]
+react v1 14/18 [55%-91%]   v2 17/18 [74%-99%]
+liui  v1 3/18 [6%-39%]   v2 10/18 [34%-75%]   schema-valid 12/18 [44%-84%]
+
+Per task x track (passes / repetitions), v1 | v2:
+
+task                    html          react         liui          
+data-table              3/3 | 3/3     3/3 | 3/3     2/3 | 2/3     
+operations-console      0/3 | 3/3     3/3 | 3/3     0/3 | 2/3     
+performance-dashboard   3/3 | 3/3     3/3 | 3/3     0/3 | 1/3     
+responsive-overview     1/3 | 2/3     1/3 | 2/3     0/3 | 2/3     
+settings-form           3/3 | 3/3     2/3 | 3/3     1/3 | 3/3     
+user-settings           3/3 | 3/3     2/3 | 3/3     0/3 | 0/3     
