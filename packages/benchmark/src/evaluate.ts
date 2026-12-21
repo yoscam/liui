@@ -1,6 +1,7 @@
 import {readFileSync,readdirSync,mkdirSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {reactBuildError} from "./react-build.js";
 import {createDefaultRegistry} from "@liui/components";
 import {validateForRuntime} from "@liui/runtime";
 import type {UiNode} from "@liui/schema";
@@ -21,6 +22,7 @@ export function loadTasks(tasksDir=fileURLToPath(new URL("../tasks/",import.meta
   if(!task.prompt||!task.expectedBehaviors?.length||!task.checks||!task.referenceOutputs)throw new Error("Task is missing required fields: "+task.id);
   for(const track of tracks)if(!task.referenceOutputs[track])throw new Error("Missing "+track+" reference output for "+task.id);
   for(const track of ["html","react"] as const){const output=task.referenceOutputs[track].toLowerCase();const checks=task.checks[track];if(!checks.length||checks.some(check=>!output.includes(check.toLowerCase())))throw new Error("Reference "+track+" output fails its checks: "+task.id);}
+  const referenceBuildError=reactBuildError(task.referenceOutputs.react);if(referenceBuildError)throw new Error("Reference React output does not build for "+task.id+": "+referenceBuildError);
   const reference=validateForRuntime(task.referenceOutputs.liui,registry);
   if(!reference.success)throw new Error("Reference LIUI spec is invalid for "+task.id+": "+reference.errors.join("; "));
   const used=taskTypes(reference.spec.root);
@@ -59,6 +61,7 @@ export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):Eva
   coveredFeatures=checks.filter(check=>output.includes(check.toLowerCase()));missingFeatures=checks.filter(check=>!output.includes(check.toLowerCase()));
   if(attempt.track==="html"&&!/<[a-z][\s\S]*>/i.test(attempt.output))errors.push("Output does not contain recognizable HTML markup");
   if(attempt.track==="react"&&!/(function\s+[A-Z]|const\s+[A-Z][\w]*\s*=|export\s+default)/.test(attempt.output))errors.push("Output does not contain a recognizable React component declaration");
+  else if(attempt.track==="react"){const buildError=reactBuildError(attempt.output);if(buildError)errors.push("React output does not build: "+buildError);}
   if(missingFeatures.length)errors.push("Missing required features: "+missingFeatures.join(", "));
  }
  const total=attempt.track==="liui"?task.checks.liuiComponents.length+task.checks.liuiText.length:task.checks[attempt.track].length;
@@ -114,7 +117,7 @@ export function renderMarkdown(summary:BenchmarkSummary):string{
  for(const item of summary.attempts)lines.push(`| ${item.runId} | ${item.taskId} | ${item.track} | ${item.model} | ${item.attempt} | ${item.valid?"yes":"no"} | ${(item.featureCoverage*100).toFixed(0)}% | ${item.durationMs} ms | ${item.errors.join("; ").replace(/\|/g,"/")||"—"} |`);
  lines.push("","## Human ratings","","Visual and interaction ratings are stored separately from automated validity.");
  for(const rating of summary.humanRatings??[])lines.push(`- ${rating.runId} / ${rating.taskId} / ${rating.track}: visual ${rating.visual}/5, interaction ${rating.interaction}/5${rating.reviewer?" — "+rating.reviewer:""}${rating.notes?"; "+rating.notes:""}`);
- lines.push("","## Interpretation notes","","- HTML and React checks are deterministic structural/feature checks, not browser rendering or semantic-equivalence proofs.","- LIUI validity means schema and runtime component-contract validation passed; it does not measure visual quality.","- Token totals are reported only when every attempt in the relevant group supplies provider-reported usage metadata.","- Human visual and interaction ratings are not folded into automated validity.");
+ lines.push("","## Interpretation notes","","- HTML and React checks are deterministic structural/feature checks, not browser rendering or semantic-equivalence proofs.","- React outputs must also bundle with esbuild; a build failure makes the attempt invalid. Building does not prove the component renders or behaves correctly.","- LIUI validity means schema and runtime component-contract validation passed; it does not measure visual quality.","- Token totals are reported only when every attempt in the relevant group supplies provider-reported usage metadata.","- Human visual and interaction ratings are not folded into automated validity.");
  return lines.join("\n")+"\n";
 }
 export function writeReport(summary:BenchmarkSummary,outputDir:string):void{mkdirSync(outputDir,{recursive:true});writeFileSync(join(outputDir,"results.json"),JSON.stringify(summary,null,2)+"\n","utf8");writeFileSync(join(outputDir,"report.md"),renderMarkdown(summary),"utf8");}

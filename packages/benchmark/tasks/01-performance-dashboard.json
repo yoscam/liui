@@ -13,13 +13,13 @@
     "html": [
       "<table",
       "p95",
-      "requests",
+      "request",
       "latency"
     ],
     "react": [
       "function",
       "p95",
-      "requests",
+      "request",
       "latency"
     ],
     "liuiComponents": [
@@ -29,17 +29,17 @@
       "Alert"
     ],
     "liuiText": [
-      "Requests",
+      "Request volume",
       "p95 latency",
       "Error rate",
       "Traffic",
       "Path",
-      "Latency exceeds target"
+      "Latency exceeds the target"
     ]
   },
   "referenceOutputs": {
-    "html": "<main><h1>API performance</h1><section><article><h2>Requests</h2><strong>24.8k</strong></article><article><h2>p95 latency</h2><strong>420 ms</strong></article><article><h2>Error rate</h2><strong>0.8%</strong></article></section><h2>Traffic</h2><svg role=\"img\" aria-label=\"Requests over time\"></svg><h2>Slow endpoints</h2><table><thead><tr><th>Method</th><th>Path</th><th>Latency</th></tr></thead><tbody><tr><td>GET</td><td>/api/search</td><td>420 ms</td></tr></tbody></table><p role=\"alert\">Latency exceeds target</p></main>",
-    "react": "export default function PerformanceDashboard(){return <main><h1>API performance</h1><section><Metric label=\"Requests\" value=\"24.8k\"/><Metric label=\"p95 latency\" value=\"420 ms\"/><Metric label=\"Error rate\" value=\"0.8%\"/></section><TrafficChart title=\"Traffic\"/><EndpointTable title=\"Slow endpoints\"/><Alert>Latency exceeds target</Alert></main>;}",
+    "html": "<main><h1>API performance</h1><section><article><h2>Request volume</h2><strong>24.8k</strong></article><article><h2>p95 latency</h2><strong>420 ms</strong></article><article><h2>Error rate</h2><strong>0.8%</strong></article></section><h2>Traffic</h2><svg role=\"img\" aria-label=\"Request volume over time\"></svg><h2>Slow endpoints</h2><table><thead><tr><th>Method</th><th>Path</th><th>Latency</th></tr></thead><tbody><tr><td>GET</td><td>/api/search</td><td>420 ms</td></tr></tbody></table><p role=\"alert\">Latency exceeds the target</p></main>",
+    "react": "import {useState} from \"react\";\nconst endpoints = [{method: \"GET\", path: \"/api/search\", latency: \"420 ms\"}];\nfunction Metric({label, value}) { return <article><h2>{label}</h2><strong>{value}</strong></article>; }\nfunction TrafficChart() { return <svg role=\"img\" aria-label=\"Request volume over time\"></svg>; }\nfunction EndpointTable() { return <table><thead><tr><th>Method</th><th>Path</th><th>Latency</th></tr></thead><tbody>{endpoints.map(e => <tr key={e.path}><td>{e.method}</td><td>{e.path}</td><td>{e.latency}</td></tr>)}</tbody></table>; }\nfunction Alert({children}) { return <p role=\"alert\">{children}</p>; }\nexport default function PerformanceDashboard() {\n  const [range] = useState(\"24h\");\n  return <main><h1>API performance</h1><p>Range: {range}</p><section><Metric label=\"Request volume\" value=\"24.8k\" /><Metric label=\"p95 latency\" value=\"420 ms\" /><Metric label=\"Error rate\" value=\"0.8%\" /></section><h2>Traffic</h2><TrafficChart /><h2>Slow endpoints</h2><EndpointTable /><Alert>Latency exceeds the target</Alert></main>;\n}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-performance-dashboard",
@@ -62,7 +62,7 @@
                 {
                   "type": "Metric",
                   "props": {
-                    "label": "Requests",
+                    "label": "Request volume",
                     "value": "24.8k"
                   }
                 },
@@ -129,7 +129,7 @@
               "type": "Alert",
               "props": {
                 "severity": "warning",
-                "message": "Latency exceeds target"
+                "message": "Latency exceeds the target"
               }
             }
           ]

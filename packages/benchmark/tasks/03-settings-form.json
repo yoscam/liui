@@ -15,13 +15,13 @@
       "<form",
       "service name",
       "production",
-      "replicas"
+      "replica"
     ],
     "react": [
       "function",
       "service name",
       "production",
-      "replicas"
+      "replica"
     ],
     "liuiComponents": [
       "Input",
@@ -32,7 +32,7 @@
     "liuiText": [
       "Service name",
       "Environment",
-      "Replicas",
+      "Replica",
       "Save",
       "Cancel",
       "Production changes require approval"
@@ -40,7 +40,7 @@
   },
   "referenceOutputs": {
     "html": "<main><h1>Service settings</h1><form><label>Service name<input name=\"service\" type=\"text\"/></label><label>Environment<select><option>development</option><option>staging</option><option>production</option></select></label><label>Replicas<input name=\"replicas\" type=\"number\"/></label><button type=\"submit\">Save</button><button type=\"button\">Cancel</button></form><p role=\"alert\">Production changes require approval</p></main>",
-    "react": "export default function ServiceSettings(){return <main><h1>Service settings</h1><form><label>Service name<input type=\"text\"/></label><label>Environment<select><option>development</option><option>staging</option><option>production</option></select></label><label>Replicas<input type=\"number\"/></label><button>Save</button><button>Cancel</button><Alert>Production changes require approval</Alert></form></main>;}",
+    "react": "import {useState} from \"react\";\nfunction Alert({children}) { return <p role=\"alert\">{children}</p>; }\nexport default function ServiceSettings() {\n  const [environment, setEnvironment] = useState(\"development\");\n  return <main><h1>Service settings</h1><form><label>Service name<input type=\"text\" /></label><label>Environment<select value={environment} onChange={e => setEnvironment(e.target.value)}><option>development</option><option>staging</option><option>production</option></select></label><label>Replica count<input type=\"number\" /></label><button type=\"submit\">Save</button><button type=\"button\">Cancel</button><Alert>Production changes require approval</Alert></form></main>;\n}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-service-settings",

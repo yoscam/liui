@@ -26,7 +26,7 @@ LIUI is a model-independent declarative UI layer for AI agents and interactive a
 Open items (none block the acceptance criteria):
 - Human visual/interaction ratings of the baseline outputs are pending; the blinded review kit is ready.
 - LIUI prompt variants and repair-loop evaluation moved to M7, because the baseline is first-pass only and its failures motivate them.
-- Roughly 29% of the corpus's required checks (20 of 69) cannot be derived from the task prompts. Corpus fixes will be proposed separately so the baseline stays comparable.
+- Roughly 29% of the corpus's required checks (20 of 69) cannot be derived from the task prompts. Corpus fixes will be proposed separately so the baseline stays comparable. (Task set 1.1 replaced those checks and added a React build check; the published baseline keeps its task set 1.0 scores.)
 
 **Goal:** Establish reproducible evidence for LIUI's central proposition: constrained declarative UI generation can be more efficient and reliable than generating conventional UI code directly.
 

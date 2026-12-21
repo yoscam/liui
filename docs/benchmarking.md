@@ -14,6 +14,8 @@ Use the same task wording and comparable model settings where possible. Do not g
 
 Automated measurements cover structural validity, required feature/component coverage, first-pass success, eventual success after repair attempts, attempts/time to a valid artifact, and provider-reported token usage. Human visual and interaction ratings remain separate.
 
+Since task set 1.1, React outputs must also bundle with esbuild; a build failure makes the attempt invalid, while building does not prove the component renders or behaves correctly. Every required check is worded so that it can be derived from the task prompt.
+
 The current HTML/React checks are intentionally basic. They are useful for catching obviously incomplete outputs, but do not replace browser execution, accessibility inspection or screenshot comparison. Likewise, a valid LIUI spec is not automatically a high-quality interface.
 
 ## Recommended experiment protocol

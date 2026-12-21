@@ -142,7 +142,7 @@ The metadata JSON should include at least:
 - prompt-pack version and any system prompt/context injection
 - whether timings are manual wall-clock estimates or provider measurements
 
-Review `report/report.md` and `report/results.json`. The evaluator's HTML/React checks are simple feature checks, not browser tests. LIUI passing means schema/runtime validation, not visual quality.
+Review `report/report.md` and `report/results.json`. The evaluator's HTML/React checks are simple feature checks, not browser tests, and React outputs must also bundle (task set 1.1). LIUI passing means schema/runtime validation, not visual quality.
 
 ## 7. Human review (separate from automated scores)
 

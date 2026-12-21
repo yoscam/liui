@@ -12,7 +12,7 @@
   ],
   "checks": {
     "html": [
-      "<table",
+      "event",
       "release",
       "rollout",
       "rollback"
@@ -33,17 +33,17 @@
     ],
     "liuiText": [
       "Selected release",
-      "v2.8.1",
+      "Operator action",
       "Deployment status",
       "Event",
       "Target environment",
-      "Initiate rollout",
-      "Rollback may affect active traffic"
+      "Initiate a rollout",
+      "Rollback warning"
     ]
   },
   "referenceOutputs": {
-    "html": "<main><h1>Deployment operations</h1><article><h2>Selected release</h2><strong>v2.8.1</strong><p>Deployment status: Ready</p></article><h2>Recent events</h2><table><tr><th>Time</th><th>Event</th></tr><tr><td>10:42</td><td>Build completed</td></tr></table><label>Target environment<select><option>staging</option><option>production</option></select></label><button>Initiate rollout</button><p role=\"alert\">Rollback may affect active traffic</p></main>",
-    "react": "export default function DeploymentConsole(){return <main><h1>Deployment operations</h1><Card title=\"Selected release\">v2.8.1 — Deployment status: Ready</Card><DeploymentEvents title=\"Recent events\"/><Select label=\"Target environment\"/><Button>Initiate rollout</Button><Alert>Rollback may affect active traffic</Alert></main>;}",
+    "html": "<main><h1>Deployment operations</h1><article><h2>Selected release</h2><p>Operator action: initiating a rollout requires an operator.</p><strong>v2.8.1</strong><p>Deployment status: Ready</p></article><h2>Recent events</h2><table><tr><th>Time</th><th>Event</th></tr><tr><td>10:42</td><td>Build completed</td></tr></table><label>Target environment<select><option>staging</option><option>production</option></select></label><button>Initiate a rollout</button><p role=\"alert\">Rollback warning: rolling back may affect active traffic</p></main>",
+    "react": "import {useState} from \"react\";\nfunction Card({title, children}) { return <article><h2>{title}</h2>{children}</article>; }\nfunction DeploymentEvents({title}) { return <section><h2>{title}</h2><ul><li>10:42 Build completed</li></ul></section>; }\nfunction Select({label}) { return <label>{label}<select><option>staging</option><option>production</option></select></label>; }\nfunction Button({children}) { return <button>{children}</button>; }\nfunction Alert({children}) { return <p role=\"alert\">{children}</p>; }\nexport default function DeploymentConsole() {\n  const [release] = useState(\"v2.8.1\");\n  return <main><h1>Deployment operations</h1><Card title=\"Selected release\">{release} — Deployment status: Ready</Card><p>Operator action: initiating a rollout requires an operator.</p><DeploymentEvents title=\"Recent events\" /><Select label=\"Target environment\" /><Button>Initiate a rollout</Button><Alert>Rollback warning: rolling back may affect active traffic</Alert></main>;\n}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-deployment-console",
@@ -51,7 +51,7 @@
       "actions": [
         {
           "id": "deployment.rollout",
-          "label": "Initiate rollout"
+          "label": "Initiate a rollout"
         }
       ],
       "root": [
@@ -67,6 +67,13 @@
               "props": {
                 "title": "Selected release",
                 "description": "v2.8.1 — Deployment status: Ready"
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "info",
+                "message": "Operator action: initiating a rollout requires an operator."
               }
             },
             {
@@ -115,7 +122,7 @@
               "type": "Alert",
               "props": {
                 "severity": "warning",
-                "message": "Rollback may affect active traffic"
+                "message": "Rollback warning: rolling back may affect active traffic"
               }
             }
           ]

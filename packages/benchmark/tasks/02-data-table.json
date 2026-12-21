@@ -29,14 +29,14 @@
     ],
     "liuiText": [
       "Total services",
-      "Payments",
-      "Search",
+      "Environment",
+      "Status",
       "Degraded"
     ]
   },
   "referenceOutputs": {
     "html": "<main><h1>Environment inventory</h1><article><h2>Total services</h2><strong>12</strong></article><table><thead><tr><th>Service</th><th>Environment</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>Payments</td><td>Production</td><td>Platform</td><td>Healthy</td></tr><tr><td>Search</td><td>Staging</td><td>Discovery</td><td>Degraded</td></tr></tbody></table><p role=\"alert\">Search is degraded</p></main>",
-    "react": "export default function EnvironmentInventory(){return <main><h1>Environment inventory</h1><Metric label=\"Total services\" value={12}/><ServiceTable columns={[\"Service\",\"Environment\",\"Owner\",\"Status\"]}/><Alert>Search is degraded</Alert></main>;}",
+    "react": "import {useState} from \"react\";\nconst services = [{name: \"Payments\", environment: \"Production\", owner: \"Platform\", status: \"Healthy\"}, {name: \"Search\", environment: \"Staging\", owner: \"Discovery\", status: \"Degraded\"}];\nfunction Metric({label, value}) { return <article><h2>{label}</h2><strong>{value}</strong></article>; }\nfunction ServiceTable({columns}) { return <table><thead><tr>{columns.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{services.map(s => <tr key={s.name}><td>{s.name}</td><td>{s.environment}</td><td>{s.owner}</td><td>{s.status}</td></tr>)}</tbody></table>; }\nfunction Alert({children}) { return <p role=\"alert\">{children}</p>; }\nexport default function EnvironmentInventory() {\n  const [query] = useState(\"\");\n  return <main><h1>Environment inventory</h1><Metric label=\"Total services\" value={services.length} /><ServiceTable columns={[\"Service\", \"Environment\", \"Owner\", \"Status\"]} /><Alert>Search is degraded</Alert><p>Filter: {query}</p></main>;\n}",
     "liui": {
       "version": "1.0",
       "id": "benchmark-environment-inventory",
