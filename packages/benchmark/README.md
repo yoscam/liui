@@ -26,6 +26,18 @@ pnpm benchmark:run -- --input ./my-attempts.jsonl --out ./benchmark-results --me
 
 The optional metadata JSON object can record OS, CPU/GPU, RAM, LM Studio version, model quantization and runtime version. The optional ratings JSON array contains separate human ratings (visual and interaction integer scores 1–5). Each rating must reference an existing `runId`, `taskId` and `track` in the attempts file; duplicate ratings for the same run/reviewer are rejected. See `fixtures/example-human-ratings.json`. The evaluator writes `results.json` and `report.md`, including per-track and per-task/per-track aggregates.
 
+## Optional run tooling (`tools/`)
+
+Plain Node scripts with no new dependencies (`review-build.mjs` uses esbuild and React from the existing workspace install). CI does not run model inference or these scripts. They support local LM Studio runs and human review; see the [Qwen4 runbook](../../docs/qwen4-benchmark-runbook.md) for usage and rules.
+
+| Script | Purpose |
+|---|---|
+| `lmstudio-generate.mjs` | Scripted, resumable generation via LM Studio's OpenAI-compatible API; saves raw answers, separate reasoning, usage and timing, and builds the attempts JSONL |
+| `run-status.mjs` | Progress, per-track timing and ETA |
+| `hw-monitor.ps1` | CPU/GPU throttling samples during long runs (Windows, NVIDIA) |
+| `failure-analysis.mjs` | Failure classification, prompt-derivability audit of required checks, repetition consistency |
+| `review-build.mjs`, `review-serve.mjs`, `review-apply-ratings.mjs` | Blinded, CSP-sandboxed human review kit and conversion of ratings to the evaluator format |
+
 ## Metrics and limitations
 
 - **First-pass validity:** proportion of task repetitions whose first attempt passes the track checks.
