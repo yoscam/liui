@@ -48,10 +48,11 @@ pnpm benchmark:check
 pnpm --filter @liui/benchmark test
 ```
 
-Create a separate working directory for raw outputs; do not commit personal run results unless you explicitly want them in the repository.
+Create a separate working directory for raw outputs; do not commit personal run results unless you explicitly want them in the repository. Copy the metadata template and fill every `REPLACE`, `VERIFY` and `RECORD` field before generating outputs. The template is a checklist, not a validated measurement: do not leave placeholders in the final `run-metadata.json`.
 
 ```powershell
 New-Item -ItemType Directory -Force .\benchmark-runs\qwen4-m6-v1\raw | Out-Null
+Copy-Item .\packages\benchmark\fixtures\qwen4-run-metadata.template.json .\benchmark-runs\qwen4-m6-v1\run-metadata.json
 ```
 
 Before generation, verify the six task IDs and prompt version names in `docs/benchmark-prompts.md`.
@@ -99,6 +100,15 @@ Run from the repository root:
 
 ```powershell
 pnpm benchmark:run -- --input .\benchmark-runs\qwen4-m6-v1\qwen4-attempts.jsonl --out .\benchmark-runs\qwen4-m6-v1\report --metadata .\benchmark-runs\qwen4-m6-v1\run-metadata.json
+```
+
+Start from `packages/benchmark/fixtures/qwen4-run-metadata.template.json`. It pre-fills the known Qwen4/LM Studio baseline fields and clearly marks values that must be verified. Before the run, capture exact repository and dependency identities:
+
+```powershell
+git rev-parse HEAD
+git rev-parse HEAD:pnpm-lock.yaml
+node --version
+pnpm --version
 ```
 
 The metadata JSON should include at least:

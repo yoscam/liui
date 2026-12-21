@@ -1,0 +1,59 @@
+{
+  "experimentId": "qwen4-m6-v1",
+  "date": "REPLACE_WITH_RUN_DATE",
+  "repositoryCommit": "REPLACE_WITH_git_rev_parse_HEAD",
+  "taskSetRevision": "six-task M6 corpus at repositoryCommit",
+  "dependencyLockfileSha": "REPLACE_WITH_git_rev_parse_HEAD_COLON_pnpm-lock_yaml",
+  "toolchain": {
+    "node": "REPLACE_WITH_node_version",
+    "pnpm": "10.26.1"
+  },
+  "model": {
+    "id": "qwen/qwen4-35b-a3b",
+    "quantization": "Q4_K_M",
+    "fileName": "VERIFY_EXACT_LOADED_GGUF_FILENAME"
+  },
+  "provider": {
+    "name": "LM Studio",
+    "version": "0.4.31 Build 1",
+    "runtime": "llama.cpp CUDA",
+    "runtimeVersion": "2.86.1"
+  },
+  "hardware": {
+    "os": "RECORD_WINDOWS_VERSION_AND_BUILD",
+    "cpu": "RECORD_EXACT_CPU_MODEL",
+    "gpu": "NVIDIA RTX A500 Laptop GPU (4 GB)",
+    "gpuOffloadLayers": 4,
+    "cpuThreadPoolSize": 7,
+    "systemRamGB": 64,
+    "nvidiaDriver": "VERIFY_AND_RECORD_DRIVER_VERSION",
+    "powerThermalConditions": "RECORD_POWER_MODE_AND_ANY_THERMAL_THROTTLING"
+  },
+  "context": {
+    "displayedLoadedContext": "128k (verify in LM Studio)",
+    "configuredContextTokens": "VERIFY_EXACT_TOKEN_COUNT"
+  },
+  "sampling": {
+    "temperature": "RECORD_ACTUAL_VALUE",
+    "topP": "RECORD_ACTUAL_VALUE",
+    "topK": "RECORD_ACTUAL_VALUE",
+    "repeatPenalty": "RECORD_ACTUAL_VALUE",
+    "seed": "RECORD_ACTUAL_VALUE_OR_UNAVAILABLE"
+  },
+  "promptVersions": {
+    "html": "m6-html-v1",
+    "react": "m6-react-v1",
+    "liui": "m6-liui-v1"
+  },
+  "timing": {
+    "method": "manual wall-clock",
+    "modelLoadIncluded": false,
+    "notes": "Record cold/warm state and any interruptions per run."
+  },
+  "sessionContext": {
+    "client": "Direct LM Studio chat",
+    "injectedSystemPrompt": "RECORD_IF_ANY_OR_NONE",
+    "projectContext": "none",
+    "notes": "Do not mix Cline-generated attempts into this direct LM Studio baseline."
+  }
+}
