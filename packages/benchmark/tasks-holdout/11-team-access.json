@@ -1,0 +1,134 @@
+{
+  "id": "team-access",
+  "category": "data-table",
+  "split": "holdout",
+  "title": "Team access management",
+  "prompt": "Create a team access management page. Show a table of team members with name, email, role and last active time, a role filter, and an Invite member action. Warn that removing the last administrator is not allowed.",
+  "expectedBehaviors": [
+    "Members table with name, email, role, last active",
+    "Role filter",
+    "Invite member action",
+    "Last administrator warning"
+  ],
+  "checks": {
+    "html": [
+      "<table",
+      "name",
+      "email",
+      "role",
+      "last active",
+      "administrator"
+    ],
+    "react": [
+      "function",
+      "name",
+      "email",
+      "role",
+      "last active",
+      "administrator"
+    ],
+    "liuiComponents": [
+      "Table",
+      "Select",
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Name",
+      "Email",
+      "Role",
+      "Last active",
+      "Invite member",
+      "administrator"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Team access</h1><label>Role filter<select><option>All</option><option>Administrator</option><option>Member</option></select></label><button>Invite member</button><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Last active</th></tr><tr><td>Dana</td><td>dana@example.com</td><td>Administrator</td><td>2 hours ago</td></tr><tr><td>Lee</td><td>lee@example.com</td><td>Member</td><td>Yesterday</td></tr></table><p role=\"alert\">Removing the last administrator is not allowed.</p></main>",
+    "react": "export default function TeamAccess(){const rows=[[\"Dana\",\"dana@example.com\",\"Administrator\",\"2 hours ago\"],[\"Lee\",\"lee@example.com\",\"Member\",\"Yesterday\"]];return <main><h1>Team access</h1><label>Role filter<select><option>All</option><option>Administrator</option><option>Member</option></select></label><button>Invite member</button><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last active</th></tr></thead><tbody>{rows.map(r=><tr key={r[1]}>{r.map(c=><td key={c}>{c}</td>)}</tr>)}</tbody></table><p role=\"alert\">Removing the last administrator is not allowed.</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-team-access",
+      "title": "Team access",
+      "actions": [
+        {
+          "id": "team.invite",
+          "label": "Invite member"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 12
+          },
+          "children": [
+            {
+              "type": "Stack",
+              "props": {
+                "gap": 8,
+                "direction": "horizontal",
+                "align": "end"
+              },
+              "children": [
+                {
+                  "type": "Select",
+                  "props": {
+                    "label": "Role filter",
+                    "options": [
+                      "All",
+                      "Administrator",
+                      "Member"
+                    ],
+                    "stateKey": "roleFilter"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "props": {
+                    "label": "Invite member",
+                    "variant": "primary"
+                  },
+                  "action": {
+                    "id": "team.invite"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Name",
+                  "Email",
+                  "Role",
+                  "Last active"
+                ],
+                "rows": [
+                  [
+                    "Dana",
+                    "dana@example.com",
+                    "Administrator",
+                    "2 hours ago"
+                  ],
+                  [
+                    "Lee",
+                    "lee@example.com",
+                    "Member",
+                    "Yesterday"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "message": "Removing the last administrator is not allowed."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

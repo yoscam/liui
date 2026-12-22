@@ -23,6 +23,7 @@
 //   --timeout-min <n>      per-generation hard timeout (default 90)
 //   --model-label <text>   model label written to each record (default "<model.id>@<quantization>")
 //   --liui-prompt <v>      LIUI prompt version: m6-liui-v1 (default, frozen baseline) or m7-liui-v2 (docs/benchmark-prompts-liui-v2.md)
+//   --tasks-dir <dir>      task JSON directory (default packages/benchmark/tasks)
 //   --dry-run              print the plan and the first assembled prompt; call nothing
 //   --build-only           only rebuild attempts.jsonl from saved raw records
 //   --no-reasoning-effort  do not send reasoning_effort
@@ -91,7 +92,7 @@ if (liuiPrompt === "m7-liui-v2") {
 const assemble = (track, task) => [shared, trackInstruction[track], task.prompt].join("\n\n");
 
 // ---- tasks & plan --------------------------------------------------------
-const tasksDir = join(repo, "packages/benchmark/tasks");
+const tasksDir = resolve(repo, opt("--tasks-dir", "packages/benchmark/tasks"));
 const tasks = readdirSync(tasksDir).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(readFileSync(join(tasksDir, f), "utf8")));
 const plan = [];
 for (let rep = 1; rep <= reps; rep++) {

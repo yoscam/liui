@@ -1,0 +1,158 @@
+{
+  "id": "billing-usage",
+  "category": "analytics",
+  "split": "dev",
+  "title": "Monthly usage and billing summary",
+  "prompt": "Create a monthly usage and billing summary for a cloud account. Show total cost and usage versus quota as prominent metrics, a chart of daily cost, and a table of the top five services by cost with service name and amount. Warn when usage is above 80 percent of the quota.",
+  "expectedBehaviors": [
+    "Total cost and quota usage metrics",
+    "Daily cost chart",
+    "Top five services table",
+    "Quota warning"
+  ],
+  "checks": {
+    "html": [
+      "<table",
+      "cost",
+      "quota",
+      "usage",
+      "service",
+      "80 percent"
+    ],
+    "react": [
+      "function",
+      "cost",
+      "quota",
+      "usage",
+      "service",
+      "80 percent"
+    ],
+    "liuiComponents": [
+      "Metric",
+      "Chart",
+      "Table",
+      "Alert"
+    ],
+    "liuiText": [
+      "Total cost",
+      "Quota",
+      "Service",
+      "Amount",
+      "80 percent"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Monthly billing summary</h1><section><p>Total cost: $12,480</p><p>Usage: 86% of quota</p></section><svg width=\"300\" height=\"80\" role=\"img\" aria-label=\"Daily cost chart\"><polyline points=\"0,70 60,50 120,55 180,30 240,35 300,20\" fill=\"none\" stroke=\"black\"/></svg><table><tr><th>Service name</th><th>Amount</th></tr><tr><td>Compute</td><td>$5,200</td></tr><tr><td>Storage</td><td>$2,900</td></tr><tr><td>Network</td><td>$1,800</td></tr><tr><td>Database</td><td>$1,500</td></tr><tr><td>Support</td><td>$1,080</td></tr></table><p role=\"alert\">Warning: usage is above 80 percent of the quota.</p></main>",
+    "react": "export default function BillingSummary(){const rows=[[\"Compute\",\"$5,200\"],[\"Storage\",\"$2,900\"],[\"Network\",\"$1,800\"],[\"Database\",\"$1,500\"],[\"Support\",\"$1,080\"]];return <main><h1>Monthly billing summary</h1><p>Total cost: $12,480</p><p>Usage: 86% of quota</p><svg width=\"300\" height=\"80\" role=\"img\" aria-label=\"Daily cost chart\"><polyline points=\"0,70 60,50 120,55 180,30 240,35 300,20\" fill=\"none\" stroke=\"black\"/></svg><table><thead><tr><th>Service name</th><th>Amount</th></tr></thead><tbody>{rows.map(([s,a])=><tr key={s}><td>{s}</td><td>{a}</td></tr>)}</tbody></table><p role=\"alert\">Warning: usage is above 80 percent of the quota.</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-billing-usage",
+      "title": "Billing summary",
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Grid",
+              "props": {
+                "columns": 2,
+                "gap": 12
+              },
+              "children": [
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Total cost",
+                    "value": "$12,480"
+                  }
+                },
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Quota used",
+                    "value": 86,
+                    "unit": "%"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "title": "Quota warning",
+                "message": "Usage is above 80 percent of the quota."
+              }
+            },
+            {
+              "type": "Chart",
+              "props": {
+                "title": "Daily cost",
+                "chartType": "line",
+                "xKey": "day",
+                "series": [
+                  {
+                    "dataKey": "cost",
+                    "label": "Cost"
+                  }
+                ],
+                "data": [
+                  {
+                    "day": "1",
+                    "cost": 380
+                  },
+                  {
+                    "day": "2",
+                    "cost": 410
+                  },
+                  {
+                    "day": "3",
+                    "cost": 395
+                  },
+                  {
+                    "day": "4",
+                    "cost": 460
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Service",
+                  "Amount"
+                ],
+                "rows": [
+                  [
+                    "Compute",
+                    "$5,200"
+                  ],
+                  [
+                    "Storage",
+                    "$2,900"
+                  ],
+                  [
+                    "Network",
+                    "$1,800"
+                  ],
+                  [
+                    "Database",
+                    "$1,500"
+                  ],
+                  [
+                    "Support",
+                    "$1,080"
+                  ]
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

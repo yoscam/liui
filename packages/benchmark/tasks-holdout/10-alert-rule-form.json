@@ -1,0 +1,163 @@
+{
+  "id": "alert-rule-form",
+  "category": "form",
+  "split": "holdout",
+  "title": "Alert rule configuration form",
+  "prompt": "Create an alert rule configuration form. Include a rule name input, a metric selector, a numeric threshold, a severity selector with warning and critical options, a notification channel selector, and Save rule and Cancel actions. Show a note that critical alerts page the on-call engineer.",
+  "expectedBehaviors": [
+    "Rule name, metric, threshold inputs",
+    "Severity selector with warning and critical",
+    "Notification channel selector",
+    "Save rule and Cancel actions",
+    "Critical paging note"
+  ],
+  "checks": {
+    "html": [
+      "<form",
+      "rule name",
+      "threshold",
+      "severity",
+      "critical",
+      "on-call"
+    ],
+    "react": [
+      "function",
+      "rule name",
+      "threshold",
+      "severity",
+      "critical",
+      "on-call"
+    ],
+    "liuiComponents": [
+      "Input",
+      "Select",
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Rule name",
+      "Metric",
+      "Threshold",
+      "Severity",
+      "Notification channel",
+      "Save rule",
+      "Cancel",
+      "critical",
+      "on-call"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Alert rule</h1><form><label>Rule name<input type=\"text\"/></label><label>Metric<select><option>CPU usage</option><option>Error rate</option></select></label><label>Threshold<input type=\"number\"/></label><label>Severity<select><option>Warning</option><option>Critical</option></select></label><label>Notification channel<select><option>Email</option><option>Chat</option></select></label><button type=\"submit\">Save rule</button><button type=\"button\">Cancel</button></form><p>Critical alerts page the on-call engineer.</p></main>",
+    "react": "export default function AlertRuleForm(){return <main><h1>Alert rule</h1><form><label>Rule name<input type=\"text\"/></label><label>Metric<select><option>CPU usage</option><option>Error rate</option></select></label><label>Threshold<input type=\"number\"/></label><label>Severity<select><option>Warning</option><option>Critical</option></select></label><label>Notification channel<select><option>Email</option><option>Chat</option></select></label><button type=\"submit\">Save rule</button><button type=\"button\">Cancel</button></form><p>Critical alerts page the on-call engineer.</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-alert-rule-form",
+      "title": "Alert rule",
+      "actions": [
+        {
+          "id": "rule.save",
+          "label": "Save rule"
+        },
+        {
+          "id": "rule.cancel",
+          "label": "Cancel"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 12
+          },
+          "children": [
+            {
+              "type": "Input",
+              "props": {
+                "label": "Rule name",
+                "inputType": "text",
+                "stateKey": "ruleName"
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Metric",
+                "options": [
+                  "CPU usage",
+                  "Error rate"
+                ],
+                "stateKey": "metric"
+              }
+            },
+            {
+              "type": "Input",
+              "props": {
+                "label": "Threshold",
+                "inputType": "number",
+                "stateKey": "threshold"
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Severity",
+                "options": [
+                  "Warning",
+                  "Critical"
+                ],
+                "stateKey": "severity"
+              }
+            },
+            {
+              "type": "Select",
+              "props": {
+                "label": "Notification channel",
+                "options": [
+                  "Email",
+                  "Chat"
+                ],
+                "stateKey": "channel"
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "info",
+                "message": "Critical alerts page the on-call engineer."
+              }
+            },
+            {
+              "type": "Stack",
+              "props": {
+                "gap": 8,
+                "direction": "horizontal"
+              },
+              "children": [
+                {
+                  "type": "Button",
+                  "props": {
+                    "label": "Save rule",
+                    "variant": "primary"
+                  },
+                  "action": {
+                    "id": "rule.save"
+                  }
+                },
+                {
+                  "type": "Button",
+                  "props": {
+                    "label": "Cancel",
+                    "variant": "secondary"
+                  },
+                  "action": {
+                    "id": "rule.cancel"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

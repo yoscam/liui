@@ -1,0 +1,146 @@
+{
+  "id": "release-comparison",
+  "category": "comparison",
+  "split": "holdout",
+  "title": "Release comparison view",
+  "prompt": "Create a release comparison view for two releases. Show p95 latency and error rate for each release as metrics, a chart comparing latency between the releases, and a summary alert that states whether the newer release is a regression.",
+  "expectedBehaviors": [
+    "p95 latency and error rate per release",
+    "Latency comparison chart",
+    "Regression summary alert"
+  ],
+  "checks": {
+    "html": [
+      "release",
+      "p95",
+      "error rate",
+      "regression"
+    ],
+    "react": [
+      "function",
+      "release",
+      "p95",
+      "error rate",
+      "regression"
+    ],
+    "liuiComponents": [
+      "Metric",
+      "Chart",
+      "Alert"
+    ],
+    "liuiText": [
+      "Release",
+      "p95 latency",
+      "Error rate",
+      "regression"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Release comparison</h1><section><h2>Release A</h2><p>p95 latency: 210 ms</p><p>Error rate: 0.4%</p></section><section><h2>Release B</h2><p>p95 latency: 260 ms</p><p>Error rate: 0.9%</p></section><svg width=\"200\" height=\"80\" role=\"img\" aria-label=\"Latency comparison chart\"><rect x=\"20\" y=\"30\" width=\"40\" height=\"50\"/><rect x=\"100\" y=\"14\" width=\"40\" height=\"66\"/></svg><p role=\"alert\">Release B is a regression: latency and error rate are higher than Release A.</p></main>",
+    "react": "export default function ReleaseComparison(){const r=[[\"Release A\",\"210 ms\",\"0.4%\"],[\"Release B\",\"260 ms\",\"0.9%\"]];return <main><h1>Release comparison</h1>{r.map(([n,l,e])=><section key={n}><h2>{n}</h2><p>p95 latency: {l}</p><p>Error rate: {e}</p></section>)}<svg width=\"200\" height=\"80\" role=\"img\" aria-label=\"Latency comparison chart\"><rect x=\"20\" y=\"30\" width=\"40\" height=\"50\"/><rect x=\"100\" y=\"14\" width=\"40\" height=\"66\"/></svg><p role=\"alert\">Release B is a regression: latency and error rate are higher than Release A.</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-release-comparison",
+      "title": "Release comparison",
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Grid",
+              "props": {
+                "columns": 2,
+                "gap": 12
+              },
+              "children": [
+                {
+                  "type": "Card",
+                  "props": {
+                    "title": "Release A"
+                  },
+                  "children": [
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "p95 latency",
+                        "value": 210,
+                        "unit": "ms"
+                      }
+                    },
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Error rate",
+                        "value": 0.4,
+                        "unit": "%"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "Card",
+                  "props": {
+                    "title": "Release B"
+                  },
+                  "children": [
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "p95 latency",
+                        "value": 260,
+                        "unit": "ms"
+                      }
+                    },
+                    {
+                      "type": "Metric",
+                      "props": {
+                        "label": "Error rate",
+                        "value": 0.9,
+                        "unit": "%"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Chart",
+              "props": {
+                "title": "Latency by release",
+                "chartType": "bar",
+                "xKey": "release",
+                "series": [
+                  {
+                    "dataKey": "p95",
+                    "label": "p95 latency (ms)"
+                  }
+                ],
+                "data": [
+                  {
+                    "release": "Release A",
+                    "p95": 210
+                  },
+                  {
+                    "release": "Release B",
+                    "p95": 260
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "error",
+                "title": "Regression",
+                "message": "Release B is a regression: latency and error rate are higher than Release A."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "incident-timeline",
+  "category": "timeline",
+  "split": "dev",
+  "title": "Incident detail with timeline",
+  "prompt": "Create an incident detail page for an on-call engineer. Show the incident title, a severity indicator, the current status, and a chronological timeline of at least four updates with time and description. Include an Acknowledge action and an alert if the incident has been open longer than one hour.",
+  "expectedBehaviors": [
+    "Incident title, severity and status",
+    "Chronological timeline of at least four updates",
+    "Acknowledge action",
+    "Open-longer-than-one-hour alert"
+  ],
+  "checks": {
+    "html": [
+      "incident",
+      "severity",
+      "status",
+      "timeline",
+      "acknowledge",
+      "one hour"
+    ],
+    "react": [
+      "function",
+      "incident",
+      "severity",
+      "status",
+      "timeline",
+      "acknowledge",
+      "one hour"
+    ],
+    "liuiComponents": [
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Incident",
+      "Severity",
+      "Status",
+      "Timeline",
+      "Acknowledge",
+      "one hour"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Incident: API latency spike</h1><p>Severity: High</p><p>Status: Investigating</p><section><h2>Timeline</h2><ol><li>09:02 Alert fired</li><li>09:10 On-call engaged</li><li>09:25 Cause narrowed to cache</li><li>09:40 Mitigation in progress</li></ol></section><button>Acknowledge</button><p role=\"alert\">This incident has been open longer than one hour.</p></main>",
+    "react": "export default function IncidentPage(){const updates=[[\"09:02\",\"Alert fired\"],[\"09:10\",\"On-call engaged\"],[\"09:25\",\"Cause narrowed to cache\"],[\"09:40\",\"Mitigation in progress\"]];return <main><h1>Incident: API latency spike</h1><p>Severity: High</p><p>Status: Investigating</p><section><h2>Timeline</h2><ol>{updates.map(([t,d])=><li key={t}>{t} {d}</li>)}</ol></section><button>Acknowledge</button><p role=\"alert\">This incident has been open longer than one hour.</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-incident-timeline",
+      "title": "Incident detail",
+      "actions": [
+        {
+          "id": "incident.acknowledge",
+          "label": "Acknowledge"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Card",
+              "props": {
+                "title": "Incident: API latency spike"
+              },
+              "children": [
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Severity",
+                    "value": "High"
+                  }
+                },
+                {
+                  "type": "Metric",
+                  "props": {
+                    "label": "Status",
+                    "value": "Investigating"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "title": "Open for over an hour",
+                "message": "This incident has been open longer than one hour."
+              }
+            },
+            {
+              "type": "Card",
+              "props": {
+                "title": "Timeline"
+              },
+              "children": [
+                {
+                  "type": "Table",
+                  "props": {
+                    "columns": [
+                      "Time",
+                      "Description"
+                    ],
+                    "rows": [
+                      [
+                        "09:02",
+                        "Alert fired"
+                      ],
+                      [
+                        "09:10",
+                        "On-call engaged"
+                      ],
+                      [
+                        "09:25",
+                        "Cause narrowed to cache"
+                      ],
+                      [
+                        "09:40",
+                        "Mitigation in progress"
+                      ]
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "Button",
+              "props": {
+                "label": "Acknowledge",
+                "variant": "primary"
+              },
+              "action": {
+                "id": "incident.acknowledge"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

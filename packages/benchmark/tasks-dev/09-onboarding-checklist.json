@@ -1,0 +1,124 @@
+{
+  "id": "onboarding-checklist",
+  "category": "progress",
+  "split": "dev",
+  "title": "Project onboarding checklist",
+  "prompt": "Create a project onboarding checklist. Show the overall progress as a metric, a list of at least five onboarding steps with a status for each, and a Mark step complete action. Warn about any required step that is still incomplete.",
+  "expectedBehaviors": [
+    "Overall progress metric",
+    "At least five steps with status",
+    "Mark step complete action",
+    "Incomplete required step warning"
+  ],
+  "checks": {
+    "html": [
+      "onboarding",
+      "progress",
+      "status",
+      "complete",
+      "incomplete"
+    ],
+    "react": [
+      "function",
+      "onboarding",
+      "progress",
+      "status",
+      "complete",
+      "incomplete"
+    ],
+    "liuiComponents": [
+      "Metric",
+      "Button",
+      "Alert"
+    ],
+    "liuiText": [
+      "Onboarding",
+      "Progress",
+      "Status",
+      "Mark step complete",
+      "incomplete"
+    ]
+  },
+  "referenceOutputs": {
+    "html": "<main><h1>Project onboarding</h1><p>Overall progress: 60%</p><ul><li>Create account - Status: Complete</li><li>Connect repository - Status: Complete</li><li>Invite team - Status: Complete</li><li>Configure alerts - Status: In progress</li><li>Review security policy - Status: Not started</li></ul><button>Mark step complete</button><p role=\"alert\">Warning: a required step is incomplete (Review security policy).</p></main>",
+    "react": "export default function Onboarding(){const steps=[[\"Create account\",\"Complete\"],[\"Connect repository\",\"Complete\"],[\"Invite team\",\"Complete\"],[\"Configure alerts\",\"In progress\"],[\"Review security policy\",\"Not started\"]];return <main><h1>Project onboarding</h1><p>Overall progress: 60%</p><ul>{steps.map(([s,st])=><li key={s}>{s} - Status: {st}</li>)}</ul><button>Mark step complete</button><p role=\"alert\">Warning: a required step is incomplete (Review security policy).</p></main>;}",
+    "liui": {
+      "version": "1.0",
+      "id": "benchmark-onboarding-checklist",
+      "title": "Project onboarding",
+      "actions": [
+        {
+          "id": "onboarding.complete",
+          "label": "Mark step complete"
+        }
+      ],
+      "root": [
+        {
+          "type": "Stack",
+          "props": {
+            "gap": 16
+          },
+          "children": [
+            {
+              "type": "Metric",
+              "props": {
+                "label": "Overall progress",
+                "value": 60,
+                "unit": "%"
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "columns": [
+                  "Step",
+                  "Status"
+                ],
+                "rows": [
+                  [
+                    "Create account",
+                    "Complete"
+                  ],
+                  [
+                    "Connect repository",
+                    "Complete"
+                  ],
+                  [
+                    "Invite team",
+                    "Complete"
+                  ],
+                  [
+                    "Configure alerts",
+                    "In progress"
+                  ],
+                  [
+                    "Review security policy",
+                    "Not started"
+                  ]
+                ]
+              }
+            },
+            {
+              "type": "Alert",
+              "props": {
+                "severity": "warning",
+                "title": "Required step incomplete",
+                "message": "Review security policy is a required onboarding step and is still incomplete."
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "label": "Mark step complete",
+                "variant": "primary"
+              },
+              "action": {
+                "id": "onboarding.complete"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
