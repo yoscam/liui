@@ -2,7 +2,7 @@ import type {ComponentType,UiNode,UiSpec,UiState} from "@liui/schema";
 import {validateUiSpec} from "@liui/schema";
 
 export type PropValueType="string"|"number"|"boolean"|"array"|"object"|"scalar";
-export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;integer?:boolean;enum?:readonly (string|number)[];itemType?:PropValueType;items?:PropRule;}
+export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;integer?:boolean;enum?:readonly (string|number)[];itemType?:PropValueType;items?:PropRule;allowBoolean?:boolean;}
 export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];propRules?:Readonly<Record<string,PropRule>>;acceptsChildren:boolean;}
 export class ComponentRegistry {
  private definitions=new Map<ComponentType,ComponentDefinition>();
@@ -14,7 +14,7 @@ export interface RuntimeLimits {maxNodes:number;maxDepth:number;maxSerializedByt
 export const DEFAULT_RUNTIME_LIMITS:RuntimeLimits={maxNodes:500,maxDepth:20,maxSerializedBytes:256000};
 export type RuntimeValidation={success:true;spec:UiSpec}|{success:false;errors:string[]};
 function matchesRule(value:unknown,rule:PropRule):boolean {
- const validType=rule.type==="scalar"?(typeof value==="string"||(typeof value==="number"&&Number.isFinite(value))):
+ const validType=rule.type==="scalar"?(typeof value==="string"||(typeof value==="number"&&Number.isFinite(value))||(rule.allowBoolean===true&&typeof value==="boolean")):
   rule.type==="array"?Array.isArray(value):
   rule.type==="object"?Boolean(value)&&typeof value==="object"&&!Array.isArray(value):
   rule.type==="number"?typeof value==="number"&&Number.isFinite(value):

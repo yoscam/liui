@@ -9,6 +9,13 @@ describe("validateForRuntime",()=>{
  it("accepts registered components and props",()=>expect(validateForRuntime(spec,registry).success).toBe(true));
  it("rejects unknown props",()=>expect(validateForRuntime({...spec,root:[{type:"Metric",props:{onClick:"run"}}]},registry).success).toBe(false));
  it("enforces node limits",()=>expect(validateForRuntime(spec,registry,{maxNodes:1,maxDepth:20,maxSerializedBytes:256000}).success).toBe(false));
+ it("accepts a boolean only when the scalar rule allows it",()=>{
+  const scalars=new ComponentRegistry();
+  scalars.register({type:"Metric",description:"Metric",allowedProps:["label","value"],propRules:{label:{type:"string",required:true},value:{type:"scalar",required:true,allowBoolean:true}},acceptsChildren:false});
+  scalars.register({type:"Input",description:"Input",allowedProps:["value"],propRules:{value:{type:"scalar"}},acceptsChildren:false});
+  expect(validateForRuntime({version:"1.0",id:"bool",root:[{type:"Metric",props:{label:"Ready",value:true}}]},scalars).success).toBe(true);
+  expect(validateForRuntime({version:"1.0",id:"bool",root:[{type:"Input",props:{value:true}}]},scalars).success).toBe(false);
+ });
  it("rejects props with incorrect types or out-of-range values",()=>{
   expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:42,value:12}}]},registry).success).toBe(false);
   expect(validateForRuntime({...spec,root:[{type:"Metric",props:{label:"p95",value:-1}}]},registry).success).toBe(false);

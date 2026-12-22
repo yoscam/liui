@@ -1,4 +1,6 @@
 import {describe,expect,it} from "vitest";
+import {createDefaultRegistry} from "@liui/components";
+import {validateForRuntime} from "@liui/runtime";
 import {createSummary,evaluateAttempt,evaluateRecords,loadTasks,parseHumanRatings,parseInputJsonl,renderMarkdown} from "../src/evaluate.js";
 import type {BenchmarkAttempt} from "../src/types.js";
 const tasks=loadTasks(),task=tasks[0]!;
@@ -6,6 +8,10 @@ const base:BenchmarkAttempt={runId:"replicate-1",taskId:task.id,track:"liui",mod
 describe("M6 benchmark evaluator",()=>{
  it("loads six tasks and validates reference outputs for all tracks",()=>expect(tasks.length).toBe(6));
  it("accepts valid LIUI and computes component plus content coverage",()=>{const result=evaluateAttempt(base,task);expect(result.valid).toBe(true);expect(result.featureCoverage).toBe(1);});
+ it("accepts a boolean Metric value, matching the published catalog",()=>{
+  const spec={version:"1.0",id:"metric-bool",root:[{type:"Metric",props:{label:"Ready",value:true}}]};
+  expect(validateForRuntime(spec,createDefaultRegistry()).success).toBe(true);
+ });
  it("rejects malformed JSON, invalid runtime specs and missing required content",()=>{
   expect(evaluateAttempt({...base,output:"{"},task).valid).toBe(false);
   expect(evaluateAttempt({...base,output:JSON.stringify({version:"1.0",id:"bad",root:[{type:"Nope",props:{}}]})},task).valid).toBe(false);
