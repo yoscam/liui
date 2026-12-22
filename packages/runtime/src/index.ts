@@ -3,7 +3,17 @@ import {validateUiSpec} from "@liui/schema";
 
 export type PropValueType="string"|"number"|"boolean"|"array"|"object"|"scalar";
 export interface PropRule {type:PropValueType;required?:boolean;min?:number;max?:number;integer?:boolean;enum?:readonly (string|number)[];itemType?:PropValueType;items?:PropRule;allowBoolean?:boolean;}
-export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];propRules?:Readonly<Record<string,PropRule>>;acceptsChildren:boolean;}
+export interface ComponentDefinition {type:ComponentType;description:string;allowedProps:readonly string[];propRules?:Readonly<Record<string,PropRule>>;acceptsChildren:boolean;example?:UiNode;}
+export function describeRule(rule:PropRule):string{
+ const kind=rule.type==="scalar"?(rule.allowBoolean?"string, number or boolean":"string or number"):rule.type;
+ const parts=[kind];
+ if(rule.integer)parts.push("integer");
+ if(rule.enum)parts.push(rule.enum.map(value=>JSON.stringify(value)).join(" | "));
+ if(rule.min!==undefined||rule.max!==undefined)parts.push((rule.min??"")+"–"+(rule.max??""));
+ if(rule.itemType)parts.push("of "+rule.itemType);
+ if(rule.required)parts.unshift("required");
+ return parts.join(", ");
+}
 export class ComponentRegistry {
  private definitions=new Map<ComponentType,ComponentDefinition>();
  register(definition:ComponentDefinition){if(this.definitions.has(definition.type))throw new Error("Component already registered: "+definition.type);this.definitions.set(definition.type,definition);}
@@ -45,11 +55,11 @@ export function validateForRuntime(input:unknown,registry:ComponentRegistry,limi
    const def=registry.get(node.type);
    if(!def)errors.push("Component is not registered: "+node.type);
    else {
-    for(const key of Object.keys(node.props))if(!def.allowedProps.includes(key))errors.push('Unsupported prop "'+key+'" on '+node.type);
+    for(const key of Object.keys(node.props))if(!def.allowedProps.includes(key))errors.push('Unsupported prop "'+key+'" on '+node.type+'. Allowed props: '+def.allowedProps.join(", "));
     for(const [key,rule] of Object.entries(def.propRules??{})){
      const value=node.props[key];
      if(value===undefined){if(rule.required)errors.push("Missing required prop \""+key+"\" on "+node.type);}
-     else if(!matchesRule(value,rule))errors.push('Invalid value for prop "'+key+'" on '+node.type);
+     else if(!matchesRule(value,rule))errors.push('Invalid value for prop "'+key+'" on '+node.type+'. Expected '+describeRule(rule)+'.');
     }
     if(node.children?.length&&!def.acceptsChildren)errors.push(node.type+" does not accept children");
    }

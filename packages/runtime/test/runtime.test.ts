@@ -7,7 +7,16 @@ registry.register({type:"Metric",description:"Metric",allowedProps:["label","val
 const spec={version:"1.0",id:"test",root:[{type:"Stack",props:{gap:8},children:[{type:"Metric",props:{label:"p95",value:12}}]}]};
 describe("validateForRuntime",()=>{
  it("accepts registered components and props",()=>expect(validateForRuntime(spec,registry).success).toBe(true));
- it("rejects unknown props",()=>expect(validateForRuntime({...spec,root:[{type:"Metric",props:{onClick:"run"}}]},registry).success).toBe(false));
+ it("rejects unknown props and names the allowed props",()=>{
+  const result=validateForRuntime({...spec,root:[{type:"Metric",props:{label:"p95",value:12,onClick:"run"}}]},registry);
+  expect(result.success).toBe(false);
+  if(!result.success)expect(result.errors.join(" ")).toContain('Allowed props: label, value');
+ });
+ it("names the expected rule when a prop value is invalid",()=>{
+  const result=validateForRuntime({...spec,root:[{type:"Metric",props:{label:"p95",value:-1}}]},registry);
+  expect(result.success).toBe(false);
+  if(!result.success)expect(result.errors.join(" ")).toContain("Expected number, 0–");
+ });
  it("enforces node limits",()=>expect(validateForRuntime(spec,registry,{maxNodes:1,maxDepth:20,maxSerializedBytes:256000}).success).toBe(false));
  it("accepts a boolean only when the scalar rule allows it",()=>{
   const scalars=new ComponentRegistry();
