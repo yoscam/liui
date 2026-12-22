@@ -54,8 +54,8 @@ export function parseInputJsonl(content:string):BenchmarkAttempt[]{
 export function evaluateAttempt(attempt:BenchmarkAttempt,task:BenchmarkTask):EvaluatedAttempt{
  const errors:string[]=[];let coveredFeatures:string[]=[];let missingFeatures:string[]=[];
  if(attempt.track==="liui"){
-  let parsed:unknown;try{parsed=JSON.parse(attempt.output);}catch{errors.push("Output is not valid JSON");}
-  if(parsed!==undefined){const result=validateForRuntime(parsed,registry);if(!result.success)errors.push(...result.errors);else{const types=taskTypes(result.spec.root);const text=JSON.stringify(result.spec).toLowerCase();coveredFeatures=[...task.checks.liuiComponents.filter(component=>types.has(component)),...task.checks.liuiText.filter(phrase=>text.includes(phrase.toLowerCase()))];missingFeatures=[...task.checks.liuiComponents.filter(component=>!types.has(component)),...task.checks.liuiText.filter(phrase=>!text.includes(phrase.toLowerCase()))];}}
+  let parsed:unknown;try{parsed=JSON.parse(attempt.output);}catch(error){errors.push("Output is not valid JSON"+(error instanceof SyntaxError?": "+error.message:""));}
+  if(parsed!==undefined){const result=validateForRuntime(parsed,registry);if(!result.success)errors.push(...result.errors);else{const types=taskTypes(result.spec.root);const text=JSON.stringify(result.spec).toLowerCase();coveredFeatures=[...task.checks.liuiComponents.filter(component=>types.has(component)),...task.checks.liuiText.filter(phrase=>text.includes(phrase.toLowerCase()))];missingFeatures=[...task.checks.liuiComponents.filter(component=>!types.has(component)),...task.checks.liuiText.filter(phrase=>!text.includes(phrase.toLowerCase()))];if(missingFeatures.length)errors.push("Missing required features: "+missingFeatures.join(", "));}}
  }else{
   const output=attempt.output.toLowerCase();const checks=task.checks[attempt.track];
   coveredFeatures=checks.filter(check=>output.includes(check.toLowerCase()));missingFeatures=checks.filter(check=>!output.includes(check.toLowerCase()));

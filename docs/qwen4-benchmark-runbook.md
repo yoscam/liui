@@ -88,6 +88,8 @@ Sections 4–5 describe the manual LM Studio chat method. For a long run, `packa
 $env:LM_API_TOKEN="<token from LM Studio > Developer > Server Settings > Manage Tokens>"
 node packages/benchmark/tools/lmstudio-generate.mjs --run-dir .\benchmark-runs\qwen4-m6-v1 --dry-run   # inspect the plan and first prompt
 node packages/benchmark/tools/lmstudio-generate.mjs --run-dir .\benchmark-runs\qwen4-m6-v1             # resumable; Ctrl+C is safe
+pnpm --filter @liui/benchmark exec tsx tools/lmstudio-repair.ts --run-dir .\benchmark-runs\qwen4-m7-repair --from .\benchmark-runs\qwen4-m6-v1\raw --metadata .\benchmark-runs\qwen4-m6-v1\run-metadata.json --dry-run
+# Drop --dry-run to repair. Attempt 1 is read from --from and never rewritten. Attempt 2 is written only under --run-dir.
 node packages/benchmark/tools/run-status.mjs --run-dir .\benchmark-runs\qwen4-m6-v1                    # progress, per-track timing, ETA
 ```
 

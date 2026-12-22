@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {createDefaultRegistry} from "@liui/components";
 import {validateForRuntime} from "@liui/runtime";
 import {createSummary,evaluateAttempt,evaluateRecords,loadTasks,parseHumanRatings,parseInputJsonl,renderMarkdown} from "../src/evaluate.js";
+import {fillRepairPrompt} from "../src/repair.js";
 import type {BenchmarkAttempt} from "../src/types.js";
 const tasks=loadTasks(),task=tasks[0]!;
 const base:BenchmarkAttempt={runId:"replicate-1",taskId:task.id,track:"liui",model:"test-model",provider:"local",promptVersion:"test-v1",attempt:1,output:JSON.stringify(task.referenceOutputs.liui),durationMs:125,usage:{inputTokens:100,outputTokens:50}};
@@ -13,9 +14,11 @@ describe("M6 benchmark evaluator",()=>{
   expect(validateForRuntime(spec,createDefaultRegistry()).success).toBe(true);
  });
  it("rejects malformed JSON, invalid runtime specs and missing required content",()=>{
-  expect(evaluateAttempt({...base,output:"{"},task).valid).toBe(false);
+  const malformed=evaluateAttempt({...base,output:"{"},task);
+  expect(malformed.valid).toBe(false);expect(malformed.errors.join(" ")).toContain("not valid JSON");expect(malformed.errors.join(" ")).toContain("position");
   expect(evaluateAttempt({...base,output:JSON.stringify({version:"1.0",id:"bad",root:[{type:"Nope",props:{}}]})},task).valid).toBe(false);
-  expect(evaluateAttempt({...base,output:base.output.replace(/request volume/gi,"QPS")},task).valid).toBe(false);
+  const missing=evaluateAttempt({...base,output:base.output.replace(/request volume/gi,"QPS")},task);
+  expect(missing.valid).toBe(false);expect(missing.errors.join(" ")).toContain("Missing required features");
  });
  it("requires React outputs to build, not just to contain the right words",()=>{
   const reference=task.referenceOutputs.react;
@@ -58,4 +61,9 @@ describe("M6 benchmark evaluator",()=>{
   expect(()=>parseHumanRatings("{}",[base],tasks)).toThrow(/JSON array/);
  });
  it("does not invent token totals when usage is missing",()=>{const withoutUsage={...base};delete withoutUsage.usage;expect(createSummary([evaluateAttempt(withoutUsage,task)]).totals.inputTokens).toBeNull();});
+ it("fills the repair template once and keeps the previous artifact verbatim",()=>{
+  const previous="keep [TASK_PROMPT] and [VALIDATION_ERRORS] inside the artifact";
+  const filled=fillRepairPrompt("Task:\n[TASK_PROMPT]\n\nErrors:\n[VALIDATION_ERRORS]\n\nArtifact:\n[PREVIOUS_OUTPUT]\n",task.prompt,["bad key"],previous);
+  expect(filled).toContain(task.prompt);expect(filled).toContain("- bad key");expect(filled).toContain(previous);expect(filled).not.toContain("[PREVIOUS_OUTPUT]");
+ });
 });

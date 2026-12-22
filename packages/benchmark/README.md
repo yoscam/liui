@@ -33,6 +33,7 @@ Plain Node scripts with no new dependencies (`review-build.mjs` uses esbuild and
 | Script | Purpose |
 |---|---|
 | `lmstudio-generate.mjs` | Scripted, resumable generation via LM Studio's OpenAI-compatible API; saves raw answers, separate reasoning, usage and timing, and builds the attempts JSONL |
+| `lmstudio-repair.ts` | One repair attempt (attempt 2) for records that failed. Default prompt is the frozen `m6-repair-v1`; `--repair-prompt m7-repair-v2` restates the LIUI catalog. Does not rewrite attempt 1 |
 | `run-status.mjs` | Progress, per-track timing and ETA |
 | `hw-monitor.ps1` | CPU/GPU throttling samples during long runs (Windows, NVIDIA) |
 | `failure-analysis.mjs` | Failure classification, prompt-derivability audit of required checks, repetition consistency |
