@@ -1,11 +1,11 @@
-# LIUI prompt variant v2 (M7 candidate, not yet evaluated)
+# LIUI prompt variant v2 (M7 candidate)
 
 This file adds one LIUI prompt variant. It does not change `docs/benchmark-prompts.md`, which stays frozen as the M6 baseline pack (`m6-html-v1`, `m6-react-v1`, `m6-liui-v1`).
 
 - Prompt version identifier: `m7-liui-v2`
 - Intended use: first-pass LIUI generation, same shared instruction and same task prompts as the baseline. Only the LIUI track instruction differs.
 - Compatibility assumptions: LIUI specification version 1.0 and the component contracts listed below, identical to `m6-liui-v1`. No system prompt, no few-shot examples, no repair.
-- Status: written from the M6 baseline failure analysis, before any run with this prompt. It has not been evaluated. Results must record this version and the sha256 of this file.
+- Status: evaluated on 2026-12-22. The labelled results are in `docs/results/qwen4-m7-liui-v2/README.md`. Results must record this version and the sha256 of this file.
 
 ## Why this variant exists
 
